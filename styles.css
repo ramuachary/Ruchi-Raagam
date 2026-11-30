@@ -1057,3 +1057,14 @@ body[data-theme="dark"] .tracking-delivery-person{border-color:#405a43;backgroun
 body[data-theme="dark"] .tracking-assignment-check{background:#347c51;color:#fff}
 body[data-theme="dark"] .tracking-delivery-person>div strong{color:#e5f2e6}
 body[data-theme="dark"] .tracking-delivery-person>div small{color:#b5c9b8}
+
+.order-confirmation-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 8px}
+#checkoutForm[hidden],#orderConfirmation[hidden],.checkout-copy[hidden]{display:none!important}
+.order-confirmation-head h3{min-width:0;margin:0}
+.confirmation-close{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;padding:7px 12px;border:1px solid #e5c8b7;border-radius:999px;background:#fff8f2;color:#9e3e21;font:700 12px var(--sans);cursor:pointer;transition:background .18s,color .18s,border-color .18s,transform .18s}
+.confirmation-close:hover{transform:translateY(-1px);border-color:#b94b2a;background:#b94b2a;color:#fff}
+.confirmation-close:focus-visible{outline:2px solid #b94b2a;outline-offset:3px}
+.confirmation-close[hidden]{display:none!important}
+body[data-theme="dark"] .confirmation-close{border-color:#76523f;background:#2e261f;color:#f3c2a3}
+body[data-theme="dark"] .confirmation-close:hover{border-color:#bd5528;background:#bd5528;color:#fff}
+@media(max-width:760px){.order-confirmation-head{align-items:flex-start;gap:8px}.confirmation-close{min-height:34px;padding:6px 10px;font-size:11px}}

@@ -197,26 +197,22 @@
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   const buildInvoiceMarkup = order => {
     const money = amount => `₹${Number(amount || 0).toLocaleString('en-IN')}`;
-    const rows = order.items.map(item => {
-      const quantity = Number(item.quantity || 0);
-      const price = Number(item.price || 0);
-      return `<tr><td>${escapeHtml(item.name || 'Menu item')}<small>${escapeHtml(item.portion || item.variant || '')}</small></td><td>${quantity}</td><td>${money(price)}</td><td>${money(price * quantity)}</td></tr>`;
+    const items = Array.isArray(order.items) ? order.items : [];
+    const rows = items.map(item => {
+      const quantity = Number(item.quantity || 0), price = Number(item.price || 0);
+      return `<tr><td class="item-name">${escapeHtml(item.name || 'Menu item')}<small>${escapeHtml(item.portion || item.variant || '')}</small></td><td>${quantity}</td><td>${money(price)}</td><td class="amount">${money(price * quantity)}</td></tr>`;
     }).join('');
-    const subtotal = Number(order.subtotal ?? order.items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0));
-    const amountRow = (label, value) => Number(value || 0) ? `<tr><th colspan="3">${label}</th><td>${money(value)}</td></tr>` : '';
-    const date = new Date(order.createdAt || Date.now()).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
-    const address = [order.address, order.pincode].filter(Boolean).map(escapeHtml).join(', ');
-    const markup = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Invoice ${escapeHtml(order.id)}</title><style>body{font:15px Arial,sans-serif;color:#30231c;max-width:760px;margin:40px auto;padding:0 24px;min-height:1000px;display:flex;flex-direction:column}header{display:flex;justify-content:space-between;border-bottom:2px solid #bb4e25;padding-bottom:18px}h1{font:700 30px Georgia,serif;margin:0 0 6px}.muted{color:#735f52;font-size:13px;line-height:1.6}.meta{margin:20px 0}table{width:100%;border-collapse:collapse;margin:22px 0}th,td{padding:11px 8px;border-bottom:1px solid #eadfd5;text-align:right}th:first-child,td:first-child{text-align:left}td small{display:block;color:#735f52;margin-top:4px}.totals{margin-left:auto;width:min(100%,360px)}.totals td,.totals th{border:0}.grand th,.grand td{border-top:2px solid #bb4e25;font-size:18px;font-weight:bold}.note{margin:auto 0 28px;padding-top:26px;text-align:center;color:#735f52;font-size:12px}</style><body><header><div><h1>Ruchi Raagam</h1><div class="muted">Andhra Cuisine · Hyderabad</div></div><div><strong>INVOICE</strong><div class="muted">Order ${escapeHtml(order.id)}</div><div class="muted">${escapeHtml(date)}</div></div></header><section class="meta"><strong>Bill to</strong><div>${escapeHtml(order.customerName || 'Customer')}</div><div class="muted">${address || '—'}</div>${order.deliveryPerson ? `<div class="muted">Delivery partner: ${escapeHtml(order.deliveryPerson)}</div>` : ''}</section><table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><table class="totals"><tbody><tr><th colspan="3">Items subtotal</th><td>${money(subtotal)}</td></tr>${amountRow('Delivery charge', order.deliveryCharge)}${amountRow('Packaging fee', order.packagingCharge)}${amountRow('Platform fee', order.platformFee)}${amountRow('Restaurant GST', order.gstCharge)}${amountRow('Delivery tip', order.tip)}${amountRow('Coupon discount', -Number(order.discount || 0))}<tr class="grand"><th colspan="3">Total paid / payable</th><td>${money(order.total)}</td></tr></tbody></table><div class="muted">Payment: ${escapeHtml(order.payment || '—')} · Status: ${escapeHtml(order.paymentStatus || 'unpaid')}</div><p class="note">Thank you for ordering from Ruchi Raagam.</p></body></html>`;
-    const restaurantAddress = 'SR Nagar · Near Venkateswara Temple · Hyderabad 500038';
-    const invoiceMarkup = markup
-      .replace('</style>', '*,*::before,*::after{box-sizing:border-box}body{width:min(760px,calc(100% - 32px));min-height:1120px;margin:24px auto;padding:34px 38px;border:1px solid #d9b997;border-radius:18px;background:#fffdfa;box-shadow:0 14px 40px rgba(72,43,23,.1);position:relative}body:before{content:"";position:absolute;top:0;left:20px;right:20px;height:6px;background:linear-gradient(90deg,#b94925,#e8ae54,#286345);border-radius:0 0 5px 5px}header{flex-direction:column;align-items:center;text-align:center;padding:10px 0 20px}header strong{display:block;margin-top:16px;color:#b94925;font-size:12px;letter-spacing:.18em}h1{font-size:38px;letter-spacing:-.04em;color:#2e2018}table{margin:14px 0}thead th{background:#f7efe5;color:#735f52;font-size:10px;text-transform:uppercase;letter-spacing:.08em}.address-grid>div{border:1px solid #eee1d4}.payment{margin-top:8px;padding:12px 14px;border-radius:8px;background:#f8f3ec}.note{margin:auto 0 0;font:600 14px Georgia,serif}@media(max-width:540px){body{width:calc(100% - 20px);min-height:1000px;margin:10px auto;padding:28px 18px}.address-grid{grid-template-columns:1fr}h1{font-size:32px}}}</style>')
-      .replace('Andhra Cuisine · Hyderabad', 'Andhra Cuisine')
-      .replace('.meta{margin:20px 0}', '.meta{margin:20px 0}.address-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.address-grid>div{padding:14px;background:#f8f1e9;border-radius:10px;line-height:1.6}.address-grid strong{display:block;margin-bottom:8px;color:#b94925;font-size:12px;text-transform:uppercase;letter-spacing:1px}@media(max-width:540px){.address-grid{grid-template-columns:1fr}}')
-      .replace(/<section class="meta">.*?<\/section>/, `<section class="meta address-grid"><div><strong>Bill to</strong><div>${escapeHtml(order.customerName || 'Customer')}</div><div class="muted">${address || '—'}</div>${order.deliveryPerson ? `<div class="muted">Delivery partner: ${escapeHtml(order.deliveryPerson)}</div>` : ''}</div><div><strong>Restaurant</strong><div>Ruchi Raagam</div><div class="muted">${escapeHtml(restaurantAddress)}</div><div class="muted">+91 98765 43210</div><div class="muted">ruchiragam@gmail.com</div></div></section>`)
-      .replaceAll('Restaurant GST', 'GST (5%)')
-      .replaceAll('Delivery charge', 'Delivery')
-      .replace(/<tr><th colspan="3">(?:Packaging fee|Platform fee|Delivery tip)<\/th><td>.*?<\/td><\/tr>/g, '');
-    return invoiceMarkup;
+    const subtotal = Number(order.subtotal ?? items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0));
+    const created = new Date(order.createdAt || order.created_at || Date.now());
+    const date = created.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const customerName = order.customerName || order.customer?.name || 'Customer';
+    const customerPhone = order.customer?.phone || phoneField.value || '';
+    const customerAddress = [order.address || order.customer?.address, order.pincode || order.customer?.pincode].filter(Boolean).join(', ');
+    const restaurantAddress = 'SR Nagar, Near Venkateswara Temple, Hyderabad 500038';
+    const discountRow = Number(order.discount || 0) ? `<div class="total-row"><span>Coupon discount</span><strong>−${money(order.discount)}</strong></div>` : '';
+    const paymentStatus = String(order.paymentStatus || 'unpaid');
+    const paymentText = paymentStatus === 'paid' ? 'Paid' : paymentStatus === 'unpaid' ? 'Due' : paymentStatus;
+    return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Ruchi Raagam bill ${escapeHtml(order.id)}</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f3f0;color:#242923;font:14px/1.45 Arial,Helvetica,sans-serif}.bill{width:min(790px,calc(100% - 32px));margin:22px auto;padding:34px 40px;border:1px solid #cfd7ce;background:#fff;box-shadow:0 5px 20px #17221912}.restaurant-head{text-align:center;padding:0 0 17px;border-bottom:2px solid #244d34}.restaurant-head h1{margin:0;color:#173b27;font:700 33px/1.1 Georgia,serif;letter-spacing:-.03em}.restaurant-head .tagline{margin-top:5px;color:#687269;font-size:11px;letter-spacing:.1em;text-transform:uppercase}.restaurant-head .contact{margin-top:8px;color:#4e5b51;font-size:11px}.invoice-title{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin:18px 0 14px;padding-bottom:12px;border-bottom:1px solid #dfe4de}.invoice-title h2{margin:0;color:#25362b;font-size:19px;letter-spacing:.08em}.invoice-meta{text-align:right;color:#4f5a51;font-size:11px}.invoice-meta strong{display:block;color:#242923;font-size:12px}.addresses{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 20px}.address-box{min-width:0;padding:13px 15px;border:1px solid #e0e5df;background:#fafbf9}.address-box h3{margin:0 0 7px;color:#526257;font-size:10px;letter-spacing:.12em;text-transform:uppercase}.address-box strong{display:block;margin-bottom:4px;color:#222a24;font-size:13px}.address-box p{margin:2px 0;color:#58635a;font-size:11px;overflow-wrap:anywhere}.items{width:100%;border-collapse:collapse}.items th{padding:10px 8px;border-bottom:1px solid #9da99e;background:#f3f6f2;color:#455249;font-size:10px;letter-spacing:.07em;text-align:right;text-transform:uppercase}.items th:first-child,.items td:first-child{text-align:left}.items td{padding:11px 8px;border-bottom:1px solid #e7ebe6;color:#333b35;font-size:12px;text-align:right}.items .item-name{font-weight:700}.items small{display:block;margin-top:3px;color:#788178;font-size:10px;font-weight:400}.items .amount{font-weight:700}.totals{width:min(100%,340px);margin:18px 0 0 auto}.total-row{display:flex;justify-content:space-between;gap:16px;padding:5px 4px;color:#59635b;font-size:12px}.total-row strong{color:#2b342d;font-weight:600}.total-grand{margin-top:7px;padding:11px 4px;border-top:1px solid #9da99e;border-bottom:2px solid #244d34;color:#202820;font-size:14px;font-weight:700}.total-grand strong{color:#173b27;font-size:19px}.payment{display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding:11px 13px;border:1px solid #e2e7e1;background:#fafbf9;color:#5c665e;font-size:11px}.payment strong{color:#29342c}.footer{margin-top:23px;padding-top:14px;border-top:1px solid #e0e5df;text-align:center;color:#4c5a50;font:600 13px Georgia,serif}.footer small{display:block;margin-top:5px;color:#879087;font:10px Arial,sans-serif}@page{size:A4;margin:12mm}@media print{body{background:#fff}.bill{width:auto;margin:0;padding:0;border:0;box-shadow:none}.addresses,.items,.totals,.payment,.footer{break-inside:avoid}}@media(max-width:560px){.bill{width:calc(100% - 18px);margin:9px auto;padding:22px 16px}.restaurant-head h1{font-size:29px}.addresses{grid-template-columns:1fr;gap:9px}.items th,.items td{padding:9px 5px;font-size:10px}.invoice-title h2{font-size:16px}} </style><body><main class="bill"><header class="restaurant-head"><h1>Ruchi Raagam</h1><div class="tagline">Andhra Cuisine Restaurant</div><div class="contact">${escapeHtml(restaurantAddress)}<br>+91 98765 43210&nbsp; · &nbsp;ruchiragam@gmail.com</div></header><section class="invoice-title"><h2>RESTAURANT BILL</h2><div class="invoice-meta"><strong>Order reference: ${escapeHtml(order.id)}</strong>${escapeHtml(date)}</div></section><section class="addresses"><div class="address-box"><h3>Customer</h3><strong>${escapeHtml(customerName)}</strong><p>${escapeHtml(customerAddress || 'Address not provided')}</p>${customerPhone ? `<p>Phone: ${escapeHtml(customerPhone)}</p>` : ''}${order.deliveryPerson ? `<p>Delivery partner: ${escapeHtml(order.deliveryPerson)}</p>` : ''}</div><div class="address-box"><h3>Restaurant</h3><strong>Ruchi Raagam</strong><p>${escapeHtml(restaurantAddress)}</p><p>+91 98765 43210</p><p>ruchiragam@gmail.com</p></div></section><table class="items"><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><section class="totals"><div class="total-row"><span>Items subtotal</span><strong>${money(subtotal)}</strong></div><div class="total-row"><span>Delivery</span><strong>${money(order.deliveryCharge)}</strong></div><div class="total-row"><span>GST (5%)</span><strong>${money(order.gstCharge)}</strong></div>${discountRow}<div class="total-row total-grand"><span>Total</span><strong>${money(order.total)}</strong></div></section><section class="payment"><span>Payment: <strong>${escapeHtml(order.payment || '—')}</strong></span><span>Status: <strong>${escapeHtml(paymentText)}</strong></span></section><footer class="footer">Thank you for ordering from Ruchi Raagam.<small>This is a computer-generated bill.</small></footer></main></body></html>`;
   };
 
   const downloadInvoicePdf = order => {
@@ -226,52 +222,17 @@
     const context = canvas.getContext('2d');
     if (!context) return;
     context.scale(1.5, 1.5);
-    const pageWidth = 850;
-    const pageHeight = 1202;
-    const margin = 54;
-    const right = pageWidth - margin;
-    const restaurantAddress = 'SR Nagar · Near Venkateswara Temple · Hyderabad 500038';
-    const address = [order.address, order.pincode].filter(Boolean).join(', ');
-    const date = new Date(order.createdAt || Date.now()).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    const pageWidth = 850, pageHeight = 1202, margin = 52, right = pageWidth - margin;
+    const restaurantAddress = 'SR Nagar, Near Venkateswara Temple, Hyderabad 500038';
+    const address = [order.address || order.customer?.address, order.pincode || order.customer?.pincode].filter(Boolean).join(', ');
+    const customerName = order.customerName || order.customer?.name || 'Customer';
+    const customerPhone = order.customer?.phone || phoneField.value || '';
+    const date = new Date(order.createdAt || order.created_at || Date.now()).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
     const money = amount => `₹${Number(amount || 0).toLocaleString('en-IN')}`;
-    const color = { ink: '#30231c', muted: '#735f52', line: '#eadfd5', accent: '#bd4f28', pale: '#f8f1e9', white: '#fffdfa' };
-    context.fillStyle = color.white;
-    context.fillRect(0, 0, pageWidth, pageHeight);
-    context.strokeStyle = '#d9b997';
-    context.lineWidth = 1.5;
-    context.strokeRect(20, 20, pageWidth - 40, pageHeight - 40);
-    context.fillStyle = color.accent;
-    context.fillRect(32, 20, pageWidth - 64, 6);
-    context.fillStyle = color.ink;
-    context.font = 'bold 31px Georgia, serif';
-    context.textAlign = 'center';
-    context.fillText('Ruchi Raagam', pageWidth / 2, 67);
-    context.font = '12px Arial, sans-serif';
-    context.fillStyle = color.muted;
-    context.fillText('AUTHENTIC ANDHRA CUISINE', pageWidth / 2, 91);
-    context.font = 'bold 15px Arial, sans-serif';
-    context.fillStyle = color.accent;
-    context.fillText('INVOICE', pageWidth / 2, 126);
-    context.font = '13px Arial, sans-serif';
-    context.fillStyle = color.ink;
-    context.fillText(`Order ${order.id}`, pageWidth / 2, 148);
-    context.fillStyle = color.muted;
-    context.fillText(date, pageWidth / 2, 168);
-    context.textAlign = 'left';
-    context.strokeStyle = color.line;
-    context.beginPath(); context.moveTo(margin, 187); context.lineTo(right, 187); context.stroke();
-
-    const boxY = 207, boxH = 144, gutter = 20, boxW = (pageWidth - margin * 2 - gutter) / 2;
-    context.fillStyle = color.pale;
-    context.fillRect(margin, boxY, boxW, boxH);
-    context.fillRect(margin + boxW + gutter, boxY, boxW, boxH);
-    context.font = 'bold 12px Arial, sans-serif'; context.fillStyle = color.accent;
-    context.fillText('BILL TO', margin + 16, boxY + 24);
-    context.fillText('RESTAURANT', margin + boxW + gutter + 16, boxY + 24);
-    context.font = 'bold 16px Arial, sans-serif'; context.fillStyle = color.ink;
-    context.fillText(String(order.customerName || 'Customer').slice(0, 40), margin + 16, boxY + 50);
-    context.fillText('Ruchi Raagam', margin + boxW + gutter + 16, boxY + 50);
-    context.font = '13px Arial, sans-serif'; context.fillStyle = color.muted;
+    const color = { ink: '#252b26', muted: '#58645a', line: '#dce2dc', green: '#254d34', pale: '#f2f5f1', white: '#ffffff' };
+    context.fillStyle = color.white; context.fillRect(0, 0, pageWidth, pageHeight);
+    context.strokeStyle = '#cdd5ce'; context.lineWidth = 1.3; context.strokeRect(22, 22, pageWidth - 44, pageHeight - 44);
+    context.fillStyle = color.green; context.fillRect(22, 22, pageWidth - 44, 5);
     const drawWrapped = (text, x, y, maxWidth, lineHeight = 18) => {
       let line = '';
       for (const word of String(text || '—').split(/\s+/)) {
@@ -282,63 +243,71 @@
       if (line) context.fillText(line, x, y);
       return y + lineHeight;
     };
-    let leftY = drawWrapped(address, margin + 16, boxY + 76, boxW - 32);
-    if (order.deliveryPerson) drawWrapped(`Delivery partner: ${order.deliveryPerson}`, margin + 16, leftY + 1, boxW - 32);
-    const rx = margin + boxW + gutter + 16;
-    let rightY = drawWrapped(restaurantAddress, rx, boxY + 76, boxW - 32);
-    rightY = drawWrapped('+91 98765 43210', rx, rightY + 1, boxW - 32);
-    drawWrapped('ruchiragam@gmail.com', rx, rightY + 1, boxW - 32);
+    context.textAlign = 'center'; context.fillStyle = color.green; context.font = 'bold 32px Georgia, serif';
+    context.fillText('Ruchi Raagam', pageWidth / 2, 75);
+    context.font = '12px Arial, sans-serif'; context.fillStyle = color.muted;
+    context.fillText('ANDHRA CUISINE RESTAURANT', pageWidth / 2, 98);
+    context.font = '11px Arial, sans-serif';
+    context.fillText(`${restaurantAddress} · +91 98765 43210 · ruchiragam@gmail.com`, pageWidth / 2, 120);
+    context.strokeStyle = color.line; context.beginPath(); context.moveTo(margin, 139); context.lineTo(right, 139); context.stroke();
+    context.font = 'bold 16px Arial, sans-serif'; context.fillStyle = color.green;
+    context.fillText('RESTAURANT BILL', pageWidth / 2, 166);
+    context.font = '12px Arial, sans-serif'; context.fillStyle = color.ink;
+    context.fillText(`Order reference: ${String(order.id || '').slice(0, 46)}`, pageWidth / 2, 188);
+    context.fillStyle = color.muted; context.fillText(date, pageWidth / 2, 208);
+    const boxY = 230, boxH = 144, gutter = 18, boxW = (pageWidth - margin * 2 - gutter) / 2;
+    context.fillStyle = color.pale; context.fillRect(margin, boxY, boxW, boxH); context.fillRect(margin + boxW + gutter, boxY, boxW, boxH);
+    context.textAlign = 'left'; context.font = 'bold 11px Arial, sans-serif'; context.fillStyle = color.green;
+    context.fillText('CUSTOMER', margin + 14, boxY + 22); context.fillText('RESTAURANT', margin + boxW + gutter + 14, boxY + 22);
+    context.font = 'bold 15px Arial, sans-serif'; context.fillStyle = color.ink;
+    context.fillText(String(customerName).slice(0, 38), margin + 14, boxY + 47); context.fillText('Ruchi Raagam', margin + boxW + gutter + 14, boxY + 47);
+    context.font = '12px Arial, sans-serif'; context.fillStyle = color.muted;
+    drawWrapped(address, margin + 14, boxY + 70, boxW - 28, 16);
+    let leftInfoY = boxY + 105;
+    if (customerPhone) { context.fillText(`Phone: ${customerPhone}`, margin + 14, leftInfoY); leftInfoY += 16; }
+    if (order.deliveryPerson) context.fillText(`Delivery partner: ${String(order.deliveryPerson).slice(0, 38)}`, margin + 14, leftInfoY);
+    const rx = margin + boxW + gutter + 14;
+    drawWrapped(restaurantAddress, rx, boxY + 70, boxW - 28, 16);
+    context.fillText('+91 98765 43210', rx, boxY + 111); context.fillText('ruchiragam@gmail.com', rx, boxY + 129);
 
-    let y = boxY + boxH + 28;
-    const rowHeight = 27;
-    context.fillStyle = color.pale;
-    context.fillRect(margin, y, pageWidth - margin * 2, 34);
-    context.font = 'bold 11px Arial, sans-serif'; context.fillStyle = color.muted;
-    context.fillText('ITEM', margin + 12, y + 22);
-    context.textAlign = 'center'; context.fillText('QTY', 600, y + 22); context.fillText('PRICE', 690, y + 22);
-    context.textAlign = 'right'; context.fillText('AMOUNT', right - 12, y + 22);
-    y += 34;
-    context.textAlign = 'left';
-    for (const item of order.items) {
-      const quantity = Number(item.quantity || 0);
-      const price = Number(item.price || 0);
-      context.font = 'bold 13px Arial, sans-serif'; context.fillStyle = color.ink;
-      context.fillText(String(item.name || 'Menu item').slice(0, 48), margin + 12, y + 17);
-      context.font = '11px Arial, sans-serif'; context.fillStyle = color.muted;
-      context.fillText(String(item.portion || item.variant || '').slice(0, 36), margin + 12, y + 33);
-      context.font = '13px Arial, sans-serif'; context.fillStyle = color.ink; context.textAlign = 'center';
-      context.fillText(String(quantity), 600, y + 23); context.fillText(money(price), 690, y + 23);
-      context.textAlign = 'right'; context.font = 'bold 13px Arial, sans-serif';
-      context.fillText(money(price * quantity), right - 12, y + 23);
-      context.strokeStyle = color.line; context.beginPath(); context.moveTo(margin, y + rowHeight); context.lineTo(right, y + rowHeight); context.stroke();
-      y += rowHeight;
+    let y = boxY + boxH + 24;
+    context.fillStyle = color.pale; context.fillRect(margin, y, pageWidth - margin * 2, 34);
+    context.font = 'bold 10px Arial, sans-serif'; context.fillStyle = color.muted;
+    context.fillText('ITEM', margin + 12, y + 22); context.textAlign = 'center';
+    context.fillText('QTY', 574, y + 22); context.fillText('RATE', 681, y + 22);
+    context.textAlign = 'right'; context.fillText('AMOUNT', right - 12, y + 22); y += 34;
+    const rowHeight = 42;
+    for (const item of (order.items || [])) {
+      const quantity = Number(item.quantity || 0), price = Number(item.price || 0);
+      context.textAlign = 'left'; context.font = 'bold 13px Arial, sans-serif'; context.fillStyle = color.ink;
+      context.fillText(String(item.name || 'Menu item').slice(0, 54), margin + 12, y + 17);
+      context.font = '10px Arial, sans-serif'; context.fillStyle = color.muted;
+      context.fillText(String(item.portion || item.variant || '').slice(0, 38), margin + 12, y + 33);
+      context.font = '12px Arial, sans-serif'; context.fillStyle = color.ink; context.textAlign = 'center';
+      context.fillText(String(quantity), 574, y + 24); context.fillText(money(price), 681, y + 24);
+      context.textAlign = 'right'; context.font = 'bold 12px Arial, sans-serif'; context.fillText(money(price * quantity), right - 12, y + 24);
+      context.strokeStyle = color.line; context.beginPath(); context.moveTo(margin, y + rowHeight); context.lineTo(right, y + rowHeight); context.stroke(); y += rowHeight;
     }
-
-    y = Math.max(y + 24, 420);
-    const subtotal = Number(order.subtotal ?? order.items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0));
+    y += 20;
+    const items = Array.isArray(order.items) ? order.items : [];
+    const subtotal = Number(order.subtotal ?? items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0), 0));
     const totals = [['Items subtotal', subtotal], ['Delivery', Number(order.deliveryCharge || 0)], ['GST (5%)', Number(order.gstCharge || 0)]];
     if (Number(order.discount || 0)) totals.push(['Coupon discount', -Number(order.discount)]);
-    context.textAlign = 'left';
-    context.font = '13px Arial, sans-serif'; context.fillStyle = color.muted;
     for (const [label, amount] of totals) {
-      context.fillText(label, margin + 12, y);
-      context.textAlign = 'right'; context.fillStyle = color.ink;
-      context.fillText(`${Number(amount) < 0 ? '−' : ''}${money(Math.abs(Number(amount)))}`, right - 12, y);
-      context.textAlign = 'left'; context.fillStyle = color.muted;
-      y += 29;
+      context.textAlign = 'left'; context.font = '12px Arial, sans-serif'; context.fillStyle = color.muted; context.fillText(label, right - 300, y);
+      context.textAlign = 'right'; context.font = '12px Arial, sans-serif'; context.fillStyle = color.ink;
+      context.fillText(`${Number(amount) < 0 ? '−' : ''}${money(Math.abs(Number(amount)))}`, right - 8, y); y += 25;
     }
-    context.strokeStyle = color.line; context.beginPath(); context.moveTo(margin, y - 8); context.lineTo(right, y - 8); context.stroke();
-    context.font = 'bold 17px Arial, sans-serif'; context.fillStyle = color.ink;
-    context.fillText('Total paid / payable', margin + 12, y + 20);
-    context.font = 'bold 24px Georgia, serif'; context.fillStyle = color.accent; context.textAlign = 'right';
-    context.fillText(money(order.total), right - 12, y + 22);
-    context.textAlign = 'left'; context.font = '12px Arial, sans-serif'; context.fillStyle = color.muted;
+    context.strokeStyle = color.green; context.lineWidth = 1.5; context.beginPath(); context.moveTo(right - 310, y - 9); context.lineTo(right, y - 9); context.stroke();
+    context.textAlign = 'left'; context.font = 'bold 15px Arial, sans-serif'; context.fillStyle = color.ink; context.fillText('TOTAL', right - 300, y + 13);
+    context.textAlign = 'right'; context.font = 'bold 22px Georgia, serif'; context.fillStyle = color.green; context.fillText(money(order.total), right - 8, y + 15);
     const paymentStatus = String(order.paymentStatus || 'unpaid');
-    const paymentLabel = paymentStatus === 'paid' ? 'Paid' : paymentStatus === 'unpaid' ? 'Unpaid' : paymentStatus;
-    context.fillText(`Payment: ${order.payment || '—'} · Status: ${paymentLabel}`, margin + 12, y + 52);
-    context.strokeStyle = color.line; context.beginPath(); context.moveTo(margin, pageHeight - 68); context.lineTo(right, pageHeight - 68); context.stroke();
-    context.textAlign = 'center'; context.font = 'bold 15px Georgia, serif'; context.fillStyle = color.ink;
-    context.fillText('Thank you for ordering from Ruchi Raagam.', pageWidth / 2, pageHeight - 40);
+    const paymentLabel = paymentStatus === 'paid' ? 'Paid' : paymentStatus === 'unpaid' ? 'Due' : paymentStatus;
+    context.textAlign = 'left'; context.font = '11px Arial, sans-serif'; context.fillStyle = color.muted;
+    context.fillText(`Payment: ${order.payment || '—'}  ·  Status: ${paymentLabel}`, margin, y + 52);
+    context.strokeStyle = color.line; context.lineWidth = 1; context.beginPath(); context.moveTo(margin, pageHeight - 72); context.lineTo(right, pageHeight - 72); context.stroke();
+    context.textAlign = 'center'; context.font = 'bold 14px Georgia, serif'; context.fillStyle = color.green;
+    context.fillText('Thank you for ordering from Ruchi Raagam.', pageWidth / 2, pageHeight - 46);
     context.textAlign = 'left';
 
     const jpeg = atob(canvas.toDataURL('image/jpeg', 0.94).split(',')[1]);
