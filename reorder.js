@@ -59,7 +59,12 @@
     document.getElementById('orderSummary')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
-  document.getElementById('languageToggle')?.addEventListener('click', refresh);
+  // Refresh after the language toggle updates <html lang>; its click handler
+  // can run before the new language is applied.
+  new MutationObserver(refresh).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['lang']
+  });
   window.addEventListener('rr:order-added', refresh);
   window.addEventListener('rr:order-cloud-saved', refresh);
   window.addEventListener('rr:local-orders-changed', refresh);
