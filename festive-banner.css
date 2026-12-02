@@ -1,0 +1,15 @@
+.festival-greeting[hidden]{display:none!important}
+.festival-greeting{display:grid;gap:7px;width:min(100%,455px);margin-top:20px;padding:14px 17px;border:1px solid rgba(255,255,255,.28);border-left:3px solid #e8bb67;border-radius:14px;background:rgba(25,35,27,.76);color:#fffaf0;box-shadow:0 10px 26px rgba(20,14,8,.16);backdrop-filter:blur(8px)}
+.festival-greeting-kicker{color:#f2cf88;font:700 10px/1.4 var(--sans);letter-spacing:.13em;text-transform:uppercase}
+.festival-greeting strong{font:700 clamp(20px,2.2vw,27px)/1.15 var(--serif);color:#fffaf0}
+.festival-greeting-message{max-width:390px;color:rgba(255,250,240,.88);font:500 12px/1.55 var(--sans)}
+.festival-greeting a{justify-self:start;margin-top:3px;padding:8px 11px;border:1px solid rgba(242,207,136,.65);border-radius:999px;color:#fff4d8;font:700 11px/1.2 var(--sans);transition:background .18s,color .18s}
+.festival-greeting a:hover,.festival-greeting a:focus-visible{background:#f2cf88;color:#2d2419;outline:none}
+body[data-theme="light"] .festival-greeting{background:rgba(255,250,241,.95);border-color:#ead3ad;border-left-color:#bd5528;color:#2d2419;box-shadow:0 10px 26px rgba(75,48,25,.12)}
+body[data-theme="light"] .festival-greeting-kicker{color:#9b4a26}
+body[data-theme="light"] .festival-greeting strong{color:#2d2419}
+body[data-theme="light"] .festival-greeting-message{color:#665548}
+body[data-theme="light"] .festival-greeting a{border-color:#d8a881;color:#9b4a26}
+body[data-theme="light"] .festival-greeting a:hover,body[data-theme="light"] .festival-greeting a:focus-visible{background:#bd5528;color:#fff}
+@media(max-width:760px){.festival-greeting{width:min(100%,390px);margin-top:15px;padding:12px 14px;gap:6px}.festival-greeting strong{font-size:22px}.festival-greeting-message{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.festival-greeting a{transition:none}}
