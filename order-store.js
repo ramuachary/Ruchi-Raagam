@@ -207,7 +207,7 @@
     };
     // Save a normal order as soon as the customer confirms it. Online gateway
     // orders are saved only after Razorpay verifies the payment.
-    if (draft.payment !== 'razorpay') {
+    if (!['razorpay', 'gpay', 'paytm'].includes(draft.payment)) {
       activeOrder = { ...draft, sentVia: 'Website' };
       ensureCloudStatus();
       setCloudStatus('pending');

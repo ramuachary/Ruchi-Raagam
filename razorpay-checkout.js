@@ -67,15 +67,19 @@
       : 'Razorpay checkout accepts UPI, cards, netbanking and wallets.');
   };
   const chooseGateway = () => {
-    const selected = form.elements.namedItem('payment')?.value === 'razorpay';
+    const selectedMethod = form.elements.namedItem('payment')?.value;
+    const selected = ['razorpay', 'gpay', 'paytm'].includes(selectedMethod);
     payButton.hidden = !selected;
     if (emailButton) emailButton.hidden = selected;
     if (messageLink) messageLink.hidden = selected;
     if (copyButton) copyButton.hidden = selected;
     if (selected) {
       const te = document.documentElement.lang === 'te';
-      setStatus(te ? 'Razorpay ద్వారా UPI, కార్డులు, నెట్ బ్యాంకింగ్ లేదా వాలెట్లతో చెల్లించండి.' : 'Razorpay checkout accepts UPI, cards, netbanking and wallets.');
-      if (paymentNote) paymentNote.textContent = te ? 'Razorpay Checkout‌లో సురక్షితంగా చెల్లించండి. చెల్లింపు నిర్ధారణ తర్వాత ఆర్డర్ పంపబడుతుంది.' : 'Pay securely in Razorpay checkout. Your order is sent to the restaurant after payment is verified.';
+      const preferred = selectedMethod === 'gpay' ? (te ? 'సురక్షిత checkout‌లో Google Pay ఎంచుకోండి.' : 'Choose Google Pay in the secure checkout.')
+        : selectedMethod === 'paytm' ? (te ? 'సురక్షిత checkout‌లో Paytm ఎంచుకోండి.' : 'Choose Paytm in the secure checkout.')
+        : (te ? 'సురక్షిత checkout‌లో UPI, కార్డు లేదా వాలెట్ ఎంచుకోండి.' : 'Choose UPI, card or wallet in the secure checkout.');
+      setStatus(`${preferred} ${te ? 'చెల్లింపు నిర్ధారణ తర్వాత ఆర్డర్ పంపబడుతుంది.' : 'The order is sent after payment is verified.'}`);
+      if (paymentNote) paymentNote.textContent = preferred;
     }
   };
 
@@ -83,12 +87,13 @@
     const client = await window.rrSupabaseReady;
     if (!client) return;
     options.append(option);
+    window.rrAddPaymentChoices?.(options);
     form.querySelectorAll('input[name="payment"]').forEach(radio => radio.addEventListener('change', () => {
       chooseGateway();
     }));
     document.getElementById('languageToggle')?.addEventListener('click', updateLanguage);
     form.addEventListener('submit', () => {
-      if (form.elements.namedItem('payment')?.value !== 'razorpay') return;
+      if (!['razorpay', 'gpay', 'paytm'].includes(form.elements.namedItem('payment')?.value)) return;
       queueMicrotask(() => {
         chooseGateway();
         const order = getDraft();

@@ -1068,3 +1068,20 @@ body[data-theme="dark"] .tracking-delivery-person>div small{color:#b5c9b8}
 body[data-theme="dark"] .confirmation-close{border-color:#76523f;background:#2e261f;color:#f3c2a3}
 body[data-theme="dark"] .confirmation-close:hover{border-color:#bd5528;background:#bd5528;color:#fff}
 @media(max-width:760px){.order-confirmation-head{align-items:flex-start;gap:8px}.confirmation-close{min-height:34px;padding:6px 10px;font-size:11px}}
+/* Google Maps delivery estimate and express UPI choices */
+.delivery-estimate{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,#f1f5eb,#fffaf6)}
+.delivery-estimate-title{display:block;color:var(--ink);font-size:13px}
+.delivery-estimate-status{margin:5px 0 2px;color:var(--green,#456b43);font-size:13px;font-weight:650}
+.delivery-estimate-status[data-kind="error"]{color:#b83c27}
+.delivery-estimate-status[data-kind="loading"]{color:#94631d}
+.delivery-estimate-note{color:var(--muted);font-size:11px;line-height:1.5}
+.delivery-estimate-button{flex:0 0 auto;border:1px solid var(--orange);border-radius:999px;background:#fff;color:var(--orange);padding:10px 14px;font:700 11px var(--sans);cursor:pointer}
+.delivery-estimate-button:disabled{opacity:.6;cursor:wait}
+.payment-app-mark{display:grid;place-items:center;width:40px;height:36px;border-radius:10px;background:#f4f6fa;color:#1769aa;font:800 11px var(--sans)}
+.paytm-option .payment-app-mark{background:#e9f7ff;color:#00a6df}
+.gpay-option .payment-app-mark{background:#f2f6ff;color:#4285f4}
+.restaurant-map-link{display:inline-block;margin-top:6px;color:var(--orange);font-size:12px;font-weight:700}
+body[data-theme="dark"] .delivery-estimate{border-color:#3d493f;background:#202923}
+body[data-theme="dark"] .delivery-estimate-title{color:#f4eee5}
+body[data-theme="dark"] .delivery-estimate-button{background:#202923}
+@media(max-width:760px){.delivery-estimate{align-items:flex-start;flex-direction:column}.delivery-estimate-button{width:100%}}
