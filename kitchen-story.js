@@ -12,13 +12,13 @@
         <img src="./chef-cartoon.png" alt="Cartoon chef presenting a bowl of Andhra biryani in a warm kitchen" loading="lazy">
       </div>
       <div class="kitchen-story-copy">
-        <div class="eyebrow" data-en="From our kitchen" data-te="మా వంటగది నుంచి">From our kitchen</div>
-        <h2 id="kitchenStoryTitle" data-en="Andhra warmth, served fresh." data-te="ఆంధ్రా ఆత్మీయత, తాజాగా మీకోసం.">Andhra warmth, served fresh.</h2>
-        <p data-en="Every plate is prepared with fragrant spices, fresh ingredients and the care of a home-cooked meal." data-te="ప్రతి వంటకాన్ని సువాసనగల మసాలాలు, తాజా పదార్థాలతో ఇంటి భోజనం లాంటి ఆప్యాయతతో తయారు చేస్తాం.">Every plate is prepared with fragrant spices, fresh ingredients and the care of a home-cooked meal.</p>
+        <div class="eyebrow" data-en="Our story" data-te="మా కథ">Our story</div>
+        <h2 id="kitchenStoryTitle" data-en="Five years of Andhra warmth." data-te="ఐదేళ్లుగా ఆంధ్రా ఆత్మీయత.">Five years of Andhra warmth.</h2>
+        <p data-en="Five years ago, Ruchi Raagam began with a love for Andhra flavours and a wish to share comforting, freshly prepared meals. Today, we continue that journey with aromatic spices, fresh ingredients and the warmth of food made with care." data-te="ఐదేళ్ల క్రితం ఆంధ్రా రుచులపై ప్రేమతో, తాజాగా తయారైన ఆప్యాయమైన భోజనాన్ని మీతో పంచుకోవాలనే ఆశయంతో Ruchi Raagam ప్రయాణం మొదలైంది. ఈ రోజూ సువాసనగల మసాలాలు, తాజా పదార్థాలు, శ్రద్ధతో చేసిన వంటకాలతో ఆ ప్రయాణాన్ని కొనసాగిస్తున్నాం.">Five years ago, Ruchi Raagam began with a love for Andhra flavours and a wish to share comforting, freshly prepared meals. Today, we continue that journey with aromatic spices, fresh ingredients and the warmth of food made with care.</p>
         <div class="kitchen-story-points">
-          <span data-en="Freshly prepared" data-te="తాజాగా తయారీ">Freshly prepared</span>
+          <span data-en="Five years of flavour" data-te="ఐదేళ్ల రుచుల ప్రయాణం">Five years of flavour</span>
           <span data-en="Andhra spices" data-te="ఆంధ్రా మసాలాలు">Andhra spices</span>
-          <span data-en="Made with care" data-te="ఆప్యాయంగా వంట">Made with care</span>
+          <span data-en="Made with care" data-te="శ్రద్ధతో తయారీ">Made with care</span>
         </div>
       </div>
     </div>`;

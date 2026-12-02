@@ -81,6 +81,7 @@
   let lastOrder = null;
   let countdownTimer = null;
   let statusBusy = false;
+  let dismissedOrderId = null;
   const CANCEL_WINDOW_MS = 30_000;
 
   const renderStatus = order => {
@@ -119,6 +120,14 @@
       downloadButton.className = 'button invoice-download';
       downloadButton.textContent = t('Download PDF', 'PDF డౌన్‌లోడ్');
       downloadButton.addEventListener('click', () => downloadInvoicePdf(order));
+      const closeButton = document.createElement('button');
+      closeButton.type = 'button';
+      closeButton.className = 'button tracking-result-close';
+      closeButton.textContent = t('Close', 'మూసివేయి');
+      closeButton.addEventListener('click', () => {
+        dismissedOrderId = order.id;
+        result.hidden = true;
+      });
       const previewPanel = document.createElement('div');
       previewPanel.className = 'invoice-preview-panel';
       previewPanel.hidden = true;
@@ -133,7 +142,7 @@
         previewButton.textContent = t(open ? 'Hide preview' : 'Preview invoice', open ? 'ప్రివ్యూ మూసివేయి' : 'ఇన్వాయిస్ ప్రివ్యూ');
         if (open && !previewFrame.srcdoc) previewFrame.srcdoc = buildInvoiceMarkup(order);
       });
-      invoiceActions.append(previewButton, downloadButton);
+      invoiceActions.append(previewButton, downloadButton, closeButton);
       result.append(invoiceActions, previewPanel);
     }
     if (order.status !== 'delivered') {
@@ -193,6 +202,7 @@
         countdownTimer = setInterval(updateCountdown, 250);
       }
     }
+    if (dismissedOrderId === order.id) result.hidden = true;
   };
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   const buildInvoiceMarkup = order => {
@@ -413,6 +423,7 @@
       return;
     }
     if (!quiet) {
+      dismissedOrderId = null;
       message.textContent = t('Looking up your order…', 'మీ ఆర్డర్ వివరాలు చూస్తున్నాం…');
       result.hidden = true;
     }
