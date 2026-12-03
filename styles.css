@@ -1125,3 +1125,6 @@ body[data-theme="dark"] .delivery-estimate{border-color:#3d493f;background:#2029
 body[data-theme="dark"] .delivery-estimate-title{color:#f4eee5}
 body[data-theme="dark"] .delivery-estimate-button{background:#202923}
 @media(max-width:760px){.delivery-estimate{align-items:flex-start;flex-direction:column}.delivery-estimate-button{width:100%}}
+
+/* Keep the Maps estimate available in code, but hidden on the customer checkout. */
+#deliveryEstimate{display:none!important}
