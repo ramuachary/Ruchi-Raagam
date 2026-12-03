@@ -184,12 +184,12 @@
     if (!items.length) return;
     const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
     const distanceKm = Number(customer.distanceKm || 0);
-    const deliveryCharge = subtotal < 199 ? Math.ceil(Math.max(distanceKm - 1e-9, 0)) * 12 : 0;
+    const deliveryCharge = Math.ceil(Math.max(distanceKm - 7 - 1e-9, 0)) * 5;
     const coupons = { RAGAM10: { minimum: 150, amount: Math.round(subtotal * 0.10) }, WELCOME50: { minimum: 350, amount: 50 }, FEAST15: { minimum: 500, amount: Math.round(subtotal * 0.15) } };
     const coupon = coupons[customer.couponCode];
     const discount = coupon && subtotal >= coupon.minimum ? Math.min(subtotal, coupon.amount) : 0;
     const tip = Number(customer.tip || 0);
-    const packagingCharge = subtotal ? 10 : 0;
+    const packagingCharge = subtotal ? 30 : 0;
     const platformFee = subtotal ? 5 : 0;
     const gstCharge = Math.round(Math.max(0, subtotal - discount) * 0.05);
 
@@ -207,7 +207,7 @@
     };
     // Save a normal order as soon as the customer confirms it. Online gateway
     // orders are saved only after Razorpay verifies the payment.
-    if (!['razorpay', 'gpay', 'paytm'].includes(draft.payment)) {
+    if (draft.payment !== 'razorpay') {
       activeOrder = { ...draft, sentVia: 'Website' };
       ensureCloudStatus();
       setCloudStatus('pending');

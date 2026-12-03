@@ -1128,3 +1128,6 @@ body[data-theme="dark"] .delivery-estimate-button{background:#202923}
 
 /* Keep the Maps estimate available in code, but hidden on the customer checkout. */
 #deliveryEstimate{display:none!important}
+
+/* Hide direct GPay and Paytm choices from checkout. */
+#paymentOptions .payment-option:has(input[name="payment"][value="gpay"]),#paymentOptions .payment-option:has(input[name="payment"][value="paytm"]){display:none!important}
