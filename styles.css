@@ -1033,6 +1033,49 @@ body[data-theme="dark"] .tracking-section{background:linear-gradient(135deg,#1c2
 body[data-theme="dark"] #visit{background:#151b17!important}body[data-theme="dark"] #visit .visit-copy>p,body[data-theme="dark"] #visit .detail{color:#c7bdb1}body[data-theme="dark"] #visit .detail-label{color:#e1bb77}
 body[data-theme="dark"] footer{border-color:#38443b;background:#121713;color:#b9b0a4}body[data-theme="dark"] footer .brand,body[data-theme="dark"] footer .brand span{color:#efe6da}
 body[data-theme="dark"] .menu-drawer{border-color:#3b493e;background:#1b241e;color:#f4eee5}body[data-theme="dark"] .menu-drawer-note{color:#c9bfb3}body[data-theme="dark"] .menu-drawer-list button{color:#eee5d9}body[data-theme="dark"] .menu-drawer-list button small{color:#c0b3a4}body[data-theme="dark"] .menu-drawer-close{border-color:#465248;background:#222c25;color:#f4eee5}
+
+/* Clearer, more polished menu cards */
+#menu .dish{border-color:#eadfd3;border-radius:16px;box-shadow:0 6px 20px rgba(56,36,22,.065);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+#menu .dish:hover{transform:translateY(-3px);border-color:#dbb79a;box-shadow:0 14px 30px rgba(56,36,22,.12)}
+#menu .dish-img{background:#f2e7dc}
+#menu .dish-tag{padding:5px 8px;font-size:8px;letter-spacing:.09em;box-shadow:0 2px 8px rgba(30,20,12,.08)}
+#menu .dish-copy{padding:13px 14px 14px}
+#menu .dish-title{align-items:center;gap:8px}
+#menu .dish-title h3{font-size:16px;line-height:1.25;letter-spacing:-.01em}
+#menu .dish-title .price{font-size:17px;line-height:1.2}
+#menu .dish-copy p{min-height:3em;margin-top:7px;color:#68594d;font-size:12px;line-height:1.5}
+#menu .portion-picker{margin-top:9px}
+#menu .portion-label{font-size:10px;color:#65574c}
+#menu .portion-select{min-height:36px;padding:7px 9px;border-color:#e6d7c8;border-radius:9px;font-size:11px}
+#menu .quantity-picker{padding-top:9px}
+#menu .qty-button{width:32px;height:32px;border-radius:9px}
+#menu .quantity-picker.is-empty .qty-button[data-step="1"]{min-width:70px;border-radius:9px}
+#menu .quantity-picker.is-empty .qty-button[data-step="1"]:after{font-size:10px}
+#menu .dish-serving{font-size:11px;line-height:1.5}
+body[data-theme="dark"] #menu .dish-copy p{color:#c9c1b5}
+body[data-theme="dark"] #menu .portion-label{color:#d0c6b9}
+@media(max-width:760px){
+  #menu .dish{border-radius:14px}
+  #menu .dish-tag{font-size:7px}
+  #menu .dish-copy{padding:9px 9px 10px}
+  #menu .dish-title{align-items:flex-start;gap:5px}
+  #menu .dish-title h3{font-size:13px;line-height:1.25}
+  #menu .dish-title .price{font-size:14px}
+  #menu .dish-copy p{min-height:2.8em;margin-top:5px;font-size:10px;line-height:1.4}
+  #menu .portion-picker{margin-top:6px}
+  #menu .portion-picker label{grid-template-columns:1fr;gap:4px}
+  #menu .portion-label{font-size:9px}
+  #menu .portion-select{min-height:34px;padding:6px 7px;font-size:10px}
+  #menu .quantity-picker{padding-top:7px}
+  #menu .qty-button{width:28px;height:28px}
+  #menu .quantity-picker.is-empty .qty-button[data-step="1"]{min-width:64px}
+}
+@media(max-width:380px){
+  #menu .dish-copy{padding:8px}
+  #menu .dish-title h3{font-size:12px}
+  #menu .dish-title .price{font-size:13px}
+  #menu .dish-copy p{font-size:9.5px}
+}
 body[data-theme="dark"] #menu .reorder-last-button{border-color:#735139;background:#2b251f;color:#f1bf8a}body[data-theme="dark"] .support-section:not([hidden]){background:rgba(4,8,5,.72)!important}
 body[data-theme="dark"] .order-summary.checkout-opened .summary-label,body[data-theme="dark"] .order-summary.checkout-opened #orderCount{color:#e7ded2}
 @media(max-width:760px){body[data-theme="dark"] header .top-contact{background:#202923;border-color:#3b493e}body[data-theme="dark"] header .links{background:#1b241e}}
@@ -1077,9 +1120,6 @@ body[data-theme="dark"] .confirmation-close:hover{border-color:#bd5528;backgroun
 .delivery-estimate-note{color:var(--muted);font-size:11px;line-height:1.5}
 .delivery-estimate-button{flex:0 0 auto;border:1px solid var(--orange);border-radius:999px;background:#fff;color:var(--orange);padding:10px 14px;font:700 11px var(--sans);cursor:pointer}
 .delivery-estimate-button:disabled{opacity:.6;cursor:wait}
-.payment-app-mark{display:grid;place-items:center;width:40px;height:36px;border-radius:10px;background:#f4f6fa;color:#1769aa;font:800 11px var(--sans)}
-.paytm-option .payment-app-mark{background:#e9f7ff;color:#00a6df}
-.gpay-option .payment-app-mark{background:#f2f6ff;color:#4285f4}
 .restaurant-map-link{display:inline-block;margin-top:6px;color:var(--orange);font-size:12px;font-weight:700}
 body[data-theme="dark"] .delivery-estimate{border-color:#3d493f;background:#202923}
 body[data-theme="dark"] .delivery-estimate-title{color:#f4eee5}
