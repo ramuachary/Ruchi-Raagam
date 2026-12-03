@@ -12,14 +12,15 @@
         <img src="./chef-cartoon.png" alt="Cartoon chef presenting a bowl of Andhra biryani in a warm kitchen" loading="lazy">
       </div>
       <div class="kitchen-story-copy">
-        <div class="eyebrow" data-en="Our story" data-te="మా కథ">Our story</div>
-        <h2 id="kitchenStoryTitle" data-en="Five years of Andhra warmth." data-te="ఐదేళ్లుగా ఆంధ్రా ఆత్మీయత.">Five years of Andhra warmth.</h2>
-        <p data-en="Five years ago, Ruchi Raagam began with a love for Andhra flavours and a wish to share comforting, freshly prepared meals. Today, we continue that journey with aromatic spices, fresh ingredients and the warmth of food made with care." data-te="ఐదేళ్ల క్రితం ఆంధ్రా రుచులపై ప్రేమతో, తాజాగా తయారైన ఆప్యాయమైన భోజనాన్ని మీతో పంచుకోవాలనే ఆశయంతో Ruchi Raagam ప్రయాణం మొదలైంది. ఈ రోజూ సువాసనగల మసాలాలు, తాజా పదార్థాలు, శ్రద్ధతో చేసిన వంటకాలతో ఆ ప్రయాణాన్ని కొనసాగిస్తున్నాం.">Five years ago, Ruchi Raagam began with a love for Andhra flavours and a wish to share comforting, freshly prepared meals. Today, we continue that journey with aromatic spices, fresh ingredients and the warmth of food made with care.</p>
+        <div class="eyebrow" data-en="Chef’s pick" data-te="చెఫ్ ఎంపిక">Chef’s pick</div>
+        <h2 id="kitchenStoryTitle" data-en="Andhra Dum Pulav." data-te="ఆంధ్రా దమ్ పులావ్.">Andhra Dum Pulav.</h2>
+        <p data-en="A fragrant classic, slow-cooked with warm whole spices and our signature house masala. Your chef recommends it for your next meal." data-te="సువాసనగల మసాలాలు, మా ప్రత్యేక హౌస్ మసాలాతో నెమ్మదిగా దమ్‌లో వండిన ప్రత్యేక వంటకం. ఈసారి భోజనానికి మా చెఫ్ సిఫార్సు.">A fragrant classic, slow-cooked with warm whole spices and our signature house masala. Your chef recommends it for your next meal.</p>
         <div class="kitchen-story-points">
-          <span data-en="Five years of flavour" data-te="ఐదేళ్ల రుచుల ప్రయాణం">Five years of flavour</span>
+          <span data-en="Slow dum-cooked" data-te="నెమ్మదిగా దమ్‌లో వండినది">Slow dum-cooked</span>
           <span data-en="Andhra spices" data-te="ఆంధ్రా మసాలాలు">Andhra spices</span>
-          <span data-en="Made with care" data-te="శ్రద్ధతో తయారీ">Made with care</span>
+          <span data-en="Chef recommended" data-te="చెఫ్ సిఫార్సు">Chef recommended</span>
         </div>
+        <button class="chef-pick-button" type="button" data-en="See it on the menu" data-te="మెనూలో చూడండి">See it on the menu</button>
       </div>
     </div>`;
   reviews.before(section);
@@ -29,6 +30,11 @@
     if (chefImage.dataset.fallbackTried) return;
     chefImage.dataset.fallbackTried = 'true';
     chefImage.src = './assets/chef-cartoon.png';
+  });
+
+  section.querySelector('.chef-pick-button').addEventListener('click', () => {
+    document.querySelector('.menu-see-all')?.click();
+    document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   const updateCopy = () => {
