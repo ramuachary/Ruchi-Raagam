@@ -85,7 +85,12 @@
     ];
     if (!pickup && (order.status === 'delivered' || deliveredAt)) fields.push(['Delivered at', timestamp(deliveredAt)]);
     fields.push(['Order total', money(order.total)]);
-    return { reference: order.id || order.clientReference || 'Not recorded', fields };
+    const reference = String(order.id || order.clientReference || 'Not recorded');
+    const isUuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(reference);
+    const displayReference = isUuid ? '#' + reference.slice(-5).toUpperCase() : reference;
+    const customerLabel = String(customer.name || '').trim() || String(customer.email || '').trim();
+    const heading = customerLabel ? customerLabel + ' · ' + displayReference : 'Order ' + displayReference;
+    return { reference, heading, fields };
   }
 
   const makeStatementReport = orders => {
@@ -212,7 +217,7 @@
         context.fillRect(margin, cursor - 18, right - margin, 30);
         context.fillStyle = green;
         context.font = 'bold 14px Arial,sans-serif';
-        context.fillText('Order ' + order.reference + (continued ? ' (continued)' : ''), margin + 8, cursor + 2, right - margin - 16);
+        context.fillText(order.heading + (continued ? ' (continued)' : ''), margin + 8, cursor + 2, right - margin - 16);
         cursor += 36;
       }
       orderHeading(false);
@@ -591,7 +596,7 @@
     const statementReport = makeStatementReport(getStatementOrders());
     const orderRows = statementReport.details.map(order => {
       const rows = order.fields.map(([label, value]) => `<tr><th scope="row">${escapeHtml(label)}</th><td style="white-space:pre-line;overflow-wrap:anywhere">${escapeHtml(value)}</td></tr>`).join('');
-      return `<details class="payment-folder"><summary><strong>Order ${escapeHtml(order.reference)}</strong></summary><div class="statement-table-wrap"><table><tbody>${rows}</tbody></table></div></details>`;
+      return `<article class="statement-order"><h4 title="${escapeHtml(order.reference)}">${escapeHtml(order.heading)}</h4><div class="statement-table-wrap"><table><tbody>${rows}</tbody></table></div></article>`;
     }).join('');
     const statementPaymentRows = statementReport.payments.map(payment => `<tr><td>${escapeHtml(payment.name)}</td><td>${payment.count}</td><td>${money(payment.value)}</td><td>${money(payment.collected)}</td></tr>`).join('');
     const statementDishRows = statementReport.dishes.map(dish => `<tr><td>${escapeHtml(dish.name)}</td><td>${dish.quantity}</td><td>${money(dish.sales)}</td></tr>`).join('');
