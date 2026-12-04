@@ -73,7 +73,7 @@
       return `${item.quantity} × ${item.name || 'Item'}${portion} · ${money(item.price)} each · ${money(item.price * item.quantity)}`;
     });
     const pickup = order.fulfillment === 'pickup';
-    const deliveredAt = order.deliveredAt || order.delivered_at;
+    const deliveredAt = order.deliveredAt || order.delivered_at || (order.status === 'delivered' ? order.updatedAt || order.updated_at : '');
     const fields = [
       ['Order placed', timestamp(order.createdAt || order.created_at)],
       ['Customer', [customer.name, customer.phone].filter(Boolean).join(' · ') || 'Not recorded'],
@@ -594,13 +594,9 @@
   function renderSalesStatement() {
     const statementSelection = getStatementSelection();
     const statementReport = makeStatementReport(getStatementOrders());
-    const orderRows = statementReport.details.map(order => {
-      const rows = order.fields.map(([label, value]) => `<tr><th scope="row">${escapeHtml(label)}</th><td style="white-space:pre-line;overflow-wrap:anywhere">${escapeHtml(value)}</td></tr>`).join('');
-      return `<article class="statement-order"><h4 title="${escapeHtml(order.reference)}">${escapeHtml(order.heading)}</h4><div class="statement-table-wrap"><table><tbody>${rows}</tbody></table></div></article>`;
-    }).join('');
     const statementPaymentRows = statementReport.payments.map(payment => `<tr><td>${escapeHtml(payment.name)}</td><td>${payment.count}</td><td>${money(payment.value)}</td><td>${money(payment.collected)}</td></tr>`).join('');
     const statementDishRows = statementReport.dishes.map(dish => `<tr><td>${escapeHtml(dish.name)}</td><td>${dish.quantity}</td><td>${money(dish.sales)}</td></tr>`).join('');
-    return `<section class="statement-panel"><div class="statement-heading"><div><span class="eyebrow">REPORTS</span><h3>Sales statements</h3><p>Review a daily, monthly or yearly statement and save it as a PDF.</p></div><span class="statement-date-label">${escapeHtml(statementSelection.title)}</span></div><div class="statement-controls"><label>Statement period<select id="statementFrequency"><option value="daily" ${statementFrequency === 'daily' ? 'selected' : ''}>Daily</option><option value="monthly" ${statementFrequency === 'monthly' ? 'selected' : ''}>Monthly</option><option value="yearly" ${statementFrequency === 'yearly' ? 'selected' : ''}>Yearly</option></select></label><label ${statementFrequency !== 'daily' ? 'hidden' : ''}>Choose day<input id="statementDay" type="date" value="${escapeHtml(statementDate)}"></label><label ${statementFrequency !== 'monthly' ? 'hidden' : ''}>Choose month<input id="statementMonth" type="month" value="${escapeHtml(statementMonth)}"></label><label ${statementFrequency !== 'yearly' ? 'hidden' : ''}>Choose year<input id="statementYear" type="number" min="2020" max="${new Date().getFullYear()}" value="${escapeHtml(statementYear)}"></label><button type="button" class="btn" data-preview-statement>Preview statement</button><button type="button" class="statement-download" data-download-statement>Download PDF</button></div><div class="statement-summary-grid"><article><span>Total orders</span><strong>${statementReport.totalOrders}</strong></article><article><span>Sales excluding cancelled</span><strong>${money(statementReport.sales)}</strong></article><article><span>Delivered / picked up</span><strong>${statementReport.delivered}</strong></article><article><span>Cancelled</span><strong>${statementReport.cancelled}</strong></article><article><span>Payment accepted</span><strong>${money(statementReport.collected)}</strong></article></div><div class="statement-tables"><div><h4>Payment methods</h4><div class="statement-table-wrap"><table><thead><tr><th>Method</th><th>Orders</th><th>Order value</th><th>Collected</th></tr></thead><tbody>${statementPaymentRows}</tbody></table></div></div><div><h4>Top dishes</h4><div class="statement-table-wrap"><table><thead><tr><th>Dish</th><th>Qty</th><th>Sales</th></tr></thead><tbody>${statementDishRows || '<tr><td colspan="3">No item sales in this period.</td></tr>'}</tbody></table></div></div></div><section><h4>Order details</h4><div class="payment-folder-list">${orderRows || '<p>No orders in this period.</p>'}</div></section><p class="statement-note">Collected amount includes only orders marked Payment accepted. Cancelled orders are excluded from sales.</p></section>`;
+    return `<section class="statement-panel"><div class="statement-heading"><div><span class="eyebrow">REPORTS</span><h3>Sales statements</h3><p>Review a daily, monthly or yearly statement and save it as a PDF.</p></div><span class="statement-date-label">${escapeHtml(statementSelection.title)}</span></div><div class="statement-controls"><label>Statement period<select id="statementFrequency"><option value="daily" ${statementFrequency === 'daily' ? 'selected' : ''}>Daily</option><option value="monthly" ${statementFrequency === 'monthly' ? 'selected' : ''}>Monthly</option><option value="yearly" ${statementFrequency === 'yearly' ? 'selected' : ''}>Yearly</option></select></label><label ${statementFrequency !== 'daily' ? 'hidden' : ''}>Choose day<input id="statementDay" type="date" value="${escapeHtml(statementDate)}"></label><label ${statementFrequency !== 'monthly' ? 'hidden' : ''}>Choose month<input id="statementMonth" type="month" value="${escapeHtml(statementMonth)}"></label><label ${statementFrequency !== 'yearly' ? 'hidden' : ''}>Choose year<input id="statementYear" type="number" min="2020" max="${new Date().getFullYear()}" value="${escapeHtml(statementYear)}"></label><button type="button" class="btn" data-preview-statement>Preview statement</button><button type="button" class="statement-download" data-download-statement>Download PDF</button></div><div class="statement-summary-grid"><article><span>Total orders</span><strong>${statementReport.totalOrders}</strong></article><article><span>Sales excluding cancelled</span><strong>${money(statementReport.sales)}</strong></article><article><span>Delivered / picked up</span><strong>${statementReport.delivered}</strong></article><article><span>Cancelled</span><strong>${statementReport.cancelled}</strong></article><article><span>Payment accepted</span><strong>${money(statementReport.collected)}</strong></article></div><div class="statement-tables"><div><h4>Payment methods</h4><div class="statement-table-wrap"><table><thead><tr><th>Method</th><th>Orders</th><th>Order value</th><th>Collected</th></tr></thead><tbody>${statementPaymentRows}</tbody></table></div></div><div><h4>Top dishes</h4><div class="statement-table-wrap"><table><thead><tr><th>Dish</th><th>Qty</th><th>Sales</th></tr></thead><tbody>${statementDishRows || '<tr><td colspan="3">No item sales in this period.</td></tr>'}</tbody></table></div></div></div><p class="statement-note">Collected amount includes only orders marked Payment accepted. Cancelled orders are excluded from sales.</p></section>`;
   }
 
   function renderModule(orders, now) {
@@ -767,7 +763,14 @@
     const orders = load().map(order => {
       if (order.id !== id) return order;
       const acceptedBy = changes.status === 'accepted' && !order.acceptedBy ? 'Restaurant admin' : order.acceptedBy;
-      return { ...order, ...changes, acceptedBy: changes.acceptedBy ?? acceptedBy ?? '', updatedAt: new Date().toISOString() };
+      const updatedAt = new Date().toISOString();
+      return {
+        ...order,
+        ...changes,
+        acceptedBy: changes.acceptedBy ?? acceptedBy ?? '',
+        ...(changes.status === 'delivered' ? { deliveredAt: updatedAt } : {}),
+        updatedAt
+      };
     });
     save(orders); render();
   }
