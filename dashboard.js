@@ -61,6 +61,33 @@
     if (Number.isNaN(created.getTime())) return false;
     return statementFrequency === 'daily' ? dateKey(created) === statementDate : statementFrequency === 'monthly' ? dateKey(created).slice(0, 7) === statementMonth : String(created.getFullYear()) === statementYear;
   });
+  function statementOrderDetails(order) {
+    const customer = order.customer || {};
+    const timestamp = value => {
+      const date = new Date(value || '');
+      return Number.isNaN(date.getTime()) ? 'Not recorded' : date.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+    };
+    const methods = { cod: 'Cash on delivery', upi: 'UPI', phonepe: 'PhonePe', internetbanking: 'Internet Banking', razorpay: 'Online payment' };
+    const items = (order.items || []).map(item => {
+      const portion = item.portion ? ` (${item.portion})` : '';
+      return `${item.quantity} × ${item.name || 'Item'}${portion} · ${money(item.price)} each · ${money(item.price * item.quantity)}`;
+    });
+    const pickup = order.fulfillment === 'pickup';
+    const deliveredAt = order.deliveredAt || order.delivered_at;
+    const fields = [
+      ['Order placed', timestamp(order.createdAt || order.created_at)],
+      ['Customer', [customer.name, customer.phone].filter(Boolean).join(' · ') || 'Not recorded'],
+      ['Area / address', [customer.area, customer.landmark, customer.address, customer.pincode].filter(Boolean).join(', ') || 'Not recorded'],
+      ['Items', items.join('\n') || 'Not recorded'],
+      ['Payment', [methods[order.payment] || order.payment || 'Not recorded', paymentStatusLabels[order.paymentStatus] || order.paymentStatus].filter(Boolean).join(' · ')],
+      ['Status', [pickup ? 'Pickup' : 'Delivery', labels[order.status] || order.status].filter(Boolean).join(' · ')],
+      ['Delivery partner', pickup ? 'Customer pickup' : order.deliveryPerson || 'Not recorded']
+    ];
+    if (!pickup && (order.status === 'delivered' || deliveredAt)) fields.push(['Delivered at', timestamp(deliveredAt)]);
+    fields.push(['Order total', money(order.total)]);
+    return { reference: order.id || order.clientReference || 'Not recorded', fields };
+  }
+
   const makeStatementReport = orders => {
     const valid = orders.filter(order => order.status !== 'cancelled');
     const paymentLabels = { cod: 'Cash on delivery', phonepe: 'PhonePe', upi: 'UPI', internetbanking: 'Internet Banking', razorpay: 'Online payment' };
@@ -88,6 +115,7 @@
       });
     });
     return {
+      details: [...orders].sort((a, b) => new Date(b.createdAt || b.created_at) - new Date(a.createdAt || a.created_at)).map(statementOrderDetails),
       totalOrders: orders.length,
       sales: valid.reduce((sum, order) => sum + Number(order.total || 0), 0),
       delivered: orders.filter(order => ['delivered', 'picked_up'].includes(order.status)).length,
@@ -97,7 +125,7 @@
       dishes: [...dishes.values()].sort((a, b) => b.sales - a.sales).slice(0, 8)
     };
   };
-  const downloadStatementPdf = (selection, report) => {
+  const buildStatementPdf = (selection, report) => {
     const canvas = document.createElement('canvas');
     canvas.width = 1275;
     canvas.height = 1804;
@@ -153,30 +181,126 @@
     context.fillStyle = muted; context.font = '10px Arial,sans-serif';
     context.fillText('Sales exclude cancelled orders. Payment accepted includes orders marked as paid in the dashboard.', margin, 1090);
     context.textAlign = 'center'; context.fillStyle = green; context.font = 'bold 12px Georgia,serif'; context.fillText('Ruchi Raagam · Andhra Cuisine', width / 2, 1138); context.textAlign = 'left';
-    const jpeg = atob(canvas.toDataURL('image/jpeg', 0.94).split(',')[1]);
-    const imageBytes = Uint8Array.from(jpeg, char => char.charCodeAt(0));
+    const pages = [];
+    function capturePage() {
+      const jpeg = atob(canvas.toDataURL('image/jpeg', 0.85).split(',')[1]);
+      pages.push(Uint8Array.from(jpeg, char => char.charCodeAt(0)));
+    }
+    capturePage();
+
+    let cursor = height;
+    let detailPageStarted = false;
+    function beginDetailPage() {
+      if (detailPageStarted) capturePage();
+      detailPageStarted = true;
+      context.fillStyle = '#fffdfa';
+      context.fillRect(0, 0, width, height);
+      context.strokeStyle = '#ddc9b4';
+      context.strokeRect(20, 20, width - 40, height - 40);
+      context.fillStyle = green;
+      context.font = 'bold 23px Georgia,serif';
+      context.fillText('Ruchi Raagam · Order details', margin, 65);
+      context.font = '13px Arial,sans-serif';
+      context.fillText(selection.title, margin, 92);
+      context.fillText('Page ' + (pages.length + 1), right - 68, 92);
+      cursor = 135;
+    }
+    for (const order of report.details) {
+      if (cursor > height - 155) beginDetailPage();
+      function orderHeading(continued) {
+        context.fillStyle = pale;
+        context.fillRect(margin, cursor - 18, right - margin, 30);
+        context.fillStyle = green;
+        context.font = 'bold 14px Arial,sans-serif';
+        context.fillText('Order ' + order.reference + (continued ? ' (continued)' : ''), margin + 8, cursor + 2, right - margin - 16);
+        cursor += 36;
+      }
+      orderHeading(false);
+      for (const [label, value] of order.fields) {
+        let first = true;
+        function drawLine(lineText) {
+          if (cursor > height - 65) { beginDetailPage(); orderHeading(true); first = true; }
+          context.font = '13px Arial,sans-serif';
+          context.fillStyle = muted;
+          if (first) context.fillText(label, margin + 8, cursor);
+          context.fillStyle = ink;
+          context.fillText(lineText, margin + 156, cursor);
+          cursor += 19;
+          first = false;
+        }
+        context.font = '13px Arial,sans-serif';
+        for (const paragraph of value.split('\n')) {
+          let buffer = '';
+          for (const char of paragraph) {
+            if (context.measureText(buffer + char).width > right - margin - 170) {
+              drawLine(buffer);
+              buffer = '';
+            }
+            buffer += char;
+          }
+          drawLine(buffer);
+        }
+        cursor += 3;
+      }
+      cursor += 16;
+    }
+    if (report.details.length) capturePage();
     const encoder = new TextEncoder(), encode = value => encoder.encode(value);
     const join = chunks => { const output = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0)); let offset = 0; for (const chunk of chunks) { output.set(chunk, offset); offset += chunk.length; } return output; };
-    const pageContent = encode('q 595.28 0 0 841.89 0 0 cm /Im0 Do Q\n');
+    const content = encode('q 595.28 0 0 841.89 0 0 cm /Im0 Do Q\n');
+    const pageIds = pages.map((_, index) => 3 + index * 3);
     const objects = [
       encode('<< /Type /Catalog /Pages 2 0 R >>'),
-      encode('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'),
-      encode('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>'),
-      join([encode(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imageBytes.length} >>\nstream\n`), imageBytes, encode('\nendstream')]),
-      join([encode(`<< /Length ${pageContent.length} >>\nstream\n`), pageContent, encode('endstream')])
+      encode(`<< /Type /Pages /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] /Count ${pages.length} >>`)
     ];
+    pages.forEach((image, index) => {
+      const id = pageIds[index];
+      objects.push(
+        encode(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${id + 1} 0 R >> >> /Contents ${id + 2} 0 R >>`),
+        join([encode(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${image.length} >>\nstream\n`), image, encode('\nendstream')]),
+        join([encode(`<< /Length ${content.length} >>\nstream\n`), content, encode('endstream')])
+      );
+    });
     const chunks = [encode('%PDF-1.4\n%RR\n')], offsets = [0];
     let length = chunks[0].length;
     objects.forEach((object, index) => { offsets.push(length); const objectChunk = join([encode(`${index + 1} 0 obj\n`), object, encode('\nendobj\n')]); chunks.push(objectChunk); length += objectChunk.length; });
     const xrefOffset = length;
     chunks.push(encode(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.slice(1).map(offset => `${String(offset).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`));
-    const blob = new Blob([join(chunks)], { type: 'application/pdf' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `ruchi-raagam-${statementFrequency}-statement-${selection.value}.pdf`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    return new Blob(chunks, { type: 'application/pdf' });
   };
+
+  function openStatement(preview) {
+    const selection = getStatementSelection();
+    const blob = buildStatementPdf(selection, makeStatementReport(getStatementOrders()));
+    if (!blob) { toast('Could not create the statement. Please try again.'); return; }
+    const url = URL.createObjectURL(blob);
+    const download = document.createElement('a');
+    download.href = url;
+    download.download = `ruchi-raagam-${statementFrequency}-statement-${selection.value}.pdf`;
+    if (!preview) {
+      download.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      return;
+    }
+    const dialog = document.createElement('dialog');
+    dialog.setAttribute('aria-label', 'Statement preview');
+    dialog.style.cssText = 'width:min(900px,94vw);max-width:94vw;padding:16px;border:1px solid #becfc2;border-radius:12px';
+    dialog.innerHTML = '<header style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px"><strong style="margin-right:auto">Statement preview</strong><button type="button" class="btn">Close</button></header>';
+    download.textContent = 'Download PDF';
+    dialog.querySelector('header').insertBefore(download, dialog.querySelector('button'));
+    const frame = document.createElement('iframe');
+    frame.title = 'Sales statement PDF';
+    frame.src = url;
+    frame.style.cssText = 'width:100%;height:70vh;border:0';
+    dialog.append(frame);
+    dialog.querySelector('button').onclick = () => dialog.close();
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      URL.revokeObjectURL(url);
+    }, { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+  }
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
   const loadReviews = () => { try { return JSON.parse(localStorage.getItem(REVIEWS_KEY) || '[]'); } catch { return []; } };
   const INVENTORY_KEY = 'ruchi-raagam-inventory-v1';
@@ -234,7 +358,7 @@
     if (actions) actions.insertBefore(themeToggle, actions.querySelector('#enableNotifications'));
     const sidebar = document.createElement('aside');
     sidebar.className = 'admin-sidebar';
-    sidebar.innerHTML = `<a class="admin-side-brand" href="dashboard.html"><span class="admin-brand-mark">♨</span><span>Ruchi <b>Raagam</b><small>ANDHRA CUISINE RESTAURANT</small></span></a><nav class="admin-nav" aria-label="Dashboard navigation"><button type="button" data-page="dashboard" class="active"><span>⌂</span>Dashboard</button><button type="button" data-page="orders"><span>🛒</span>Orders</button><button type="button" data-page="menus"><span>♨</span>Menu</button><button type="button" data-page="customers"><span>♟</span>Customers</button><button type="button" data-page="reviews"><span>★</span>Reviews</button><button type="button" data-page="analytics"><span>▥</span>Analytics</button></nav><div class="sidebar-note quick-actions"><span>QUICK ACTIONS</span><strong>Jump right in</strong><small>Open a view directly.</small><button type="button" data-page="orders">▤ &nbsp; View orders <b>↗</b></button><button type="button" data-page="menus">♨ &nbsp; Menu insights <b>↗</b></button><button type="button" data-page="customers">♟ &nbsp; Customers <b>↗</b></button><button type="button" data-page="reviews">★ &nbsp; Reviews <b>↗</b></button></div><div class="sidebar-footer"><span class="side-temple">✦</span><br>GOOD FOOD · GOOD MOOD</div>`;
+    sidebar.innerHTML = `<a class="admin-side-brand" href="dashboard.html"><span class="admin-brand-mark">♨</span><span>Ruchi <b>Raagam</b><small>ANDHRA CUISINE RESTAURANT</small></span></a><nav class="admin-nav" aria-label="Dashboard navigation"><button type="button" data-page="dashboard" class="active"><span>⌂</span>Dashboard</button><button type="button" data-page="orders"><span>🛒</span>Orders</button><button type="button" data-page="menus"><span>♨</span>Menu</button><button type="button" data-page="customers"><span>♟</span>Customers</button><button type="button" data-page="reviews"><span>★</span>Reviews</button><button type="button" data-page="analytics"><span>▥</span>Analytics</button><button type="button" data-page="reports"><span aria-hidden="true">▤</span>Reports</button></nav><div class="sidebar-note quick-actions"><span>QUICK ACTIONS</span><strong>Jump right in</strong><small>Open a view directly.</small><button type="button" data-page="orders">▤ &nbsp; View orders <b>↗</b></button><button type="button" data-page="menus">♨ &nbsp; Menu insights <b>↗</b></button><button type="button" data-page="customers">♟ &nbsp; Customers <b>↗</b></button><button type="button" data-page="reviews">★ &nbsp; Reviews <b>↗</b></button></div><div class="sidebar-footer"><span class="side-temple">✦</span><br>GOOD FOOD · GOOD MOOD</div>`;
     const module = document.createElement('section');
     module.id = 'adminModuleView';
     module.className = 'admin-module-view';
@@ -289,17 +413,17 @@
       label.textContent = metricLabels[index];
     });
     const heading = adminLayout.main.querySelector('.heading h1');
-    heading.textContent = ({dashboard:'Welcome to Ruchi Raagam',orders:'Order list',menus:'Menu performance',inventory:'Inventory & stock',customers:'Customers',reviews:'Customer reviews',analytics:'Analytics'})[page];
+    heading.textContent = ({dashboard:'Welcome to Ruchi Raagam',orders:'Order list',menus:'Menu performance',inventory:'Inventory & stock',customers:'Customers',reviews:'Customer reviews',analytics:'Analytics',reports:'Reports'})[page];
     const welcomeSubtitle = adminLayout.main.querySelector('.welcome-subtitle');
     if (welcomeSubtitle) welcomeSubtitle.hidden = page !== 'dashboard';
     const showOrders = page === 'orders';
     const toolbar = adminLayout.main.querySelector('.toolbar');
-    toolbar.hidden = page === 'reviews' || page === 'dashboard' || page === 'inventory';
+    toolbar.hidden = page === 'reviews' || page === 'dashboard' || page === 'inventory' || page === 'reports';
     toolbar.classList.toggle('module-toolbar', !showOrders);
     toolbar.querySelector('.tabs').hidden = !showOrders;
     toolbar.querySelector('label').hidden = !showOrders;
     ordersEl.hidden = !showOrders;
-    adminLayout.main.querySelector('.metrics').hidden = page === 'menus' || page === 'inventory' || page === 'customers' || page === 'reviews';
+    adminLayout.main.querySelector('.metrics').hidden = page === 'menus' || page === 'inventory' || page === 'customers' || page === 'reviews' || page === 'reports';
     moduleView.hidden = showOrders;
     render();
   };
@@ -308,8 +432,9 @@
     if (button) setPage(button.dataset.page);
   });
   moduleView.addEventListener('click', event => {
-    if (event.target.closest('[data-download-statement]')) {
-      downloadStatementPdf(getStatementSelection(), makeStatementReport(getStatementOrders()));
+    const statementAction = event.target.closest('[data-preview-statement], [data-download-statement]');
+    if (statementAction) {
+      openStatement(statementAction.hasAttribute('data-preview-statement'));
       return;
     }
     const saveInventoryButton = event.target.closest('[data-save-inventory]');
@@ -461,7 +586,23 @@
     });
   }
 
+  function renderSalesStatement() {
+    const statementSelection = getStatementSelection();
+    const statementReport = makeStatementReport(getStatementOrders());
+    const orderRows = statementReport.details.map(order => {
+      const rows = order.fields.map(([label, value]) => `<tr><th scope="row">${escapeHtml(label)}</th><td style="white-space:pre-line;overflow-wrap:anywhere">${escapeHtml(value)}</td></tr>`).join('');
+      return `<details class="payment-folder"><summary><strong>Order ${escapeHtml(order.reference)}</strong></summary><div class="statement-table-wrap"><table><tbody>${rows}</tbody></table></div></details>`;
+    }).join('');
+    const statementPaymentRows = statementReport.payments.map(payment => `<tr><td>${escapeHtml(payment.name)}</td><td>${payment.count}</td><td>${money(payment.value)}</td><td>${money(payment.collected)}</td></tr>`).join('');
+    const statementDishRows = statementReport.dishes.map(dish => `<tr><td>${escapeHtml(dish.name)}</td><td>${dish.quantity}</td><td>${money(dish.sales)}</td></tr>`).join('');
+    return `<section class="statement-panel"><div class="statement-heading"><div><span class="eyebrow">REPORTS</span><h3>Sales statements</h3><p>Review a daily, monthly or yearly statement and save it as a PDF.</p></div><span class="statement-date-label">${escapeHtml(statementSelection.title)}</span></div><div class="statement-controls"><label>Statement period<select id="statementFrequency"><option value="daily" ${statementFrequency === 'daily' ? 'selected' : ''}>Daily</option><option value="monthly" ${statementFrequency === 'monthly' ? 'selected' : ''}>Monthly</option><option value="yearly" ${statementFrequency === 'yearly' ? 'selected' : ''}>Yearly</option></select></label><label ${statementFrequency !== 'daily' ? 'hidden' : ''}>Choose day<input id="statementDay" type="date" value="${escapeHtml(statementDate)}"></label><label ${statementFrequency !== 'monthly' ? 'hidden' : ''}>Choose month<input id="statementMonth" type="month" value="${escapeHtml(statementMonth)}"></label><label ${statementFrequency !== 'yearly' ? 'hidden' : ''}>Choose year<input id="statementYear" type="number" min="2020" max="${new Date().getFullYear()}" value="${escapeHtml(statementYear)}"></label><button type="button" class="btn" data-preview-statement>Preview statement</button><button type="button" class="statement-download" data-download-statement>Download PDF</button></div><div class="statement-summary-grid"><article><span>Total orders</span><strong>${statementReport.totalOrders}</strong></article><article><span>Sales excluding cancelled</span><strong>${money(statementReport.sales)}</strong></article><article><span>Delivered / picked up</span><strong>${statementReport.delivered}</strong></article><article><span>Cancelled</span><strong>${statementReport.cancelled}</strong></article><article><span>Payment accepted</span><strong>${money(statementReport.collected)}</strong></article></div><div class="statement-tables"><div><h4>Payment methods</h4><div class="statement-table-wrap"><table><thead><tr><th>Method</th><th>Orders</th><th>Order value</th><th>Collected</th></tr></thead><tbody>${statementPaymentRows}</tbody></table></div></div><div><h4>Top dishes</h4><div class="statement-table-wrap"><table><thead><tr><th>Dish</th><th>Qty</th><th>Sales</th></tr></thead><tbody>${statementDishRows || '<tr><td colspan="3">No item sales in this period.</td></tr>'}</tbody></table></div></div></div><section><h4>Order details</h4><div class="payment-folder-list">${orderRows || '<p>No orders in this period.</p>'}</div></section><p class="statement-note">Collected amount includes only orders marked Payment accepted. Cancelled orders are excluded from sales.</p></section>`;
+  }
+
   function renderModule(orders, now) {
+    if (currentPage === 'reports') {
+      moduleView.innerHTML = renderSalesStatement();
+      return;
+    }
     if (!moduleView || !['dashboard','menus','inventory','customers','reviews','analytics'].includes(currentPage)) return;
     const itemTotals = new Map();
     const customers = new Map();
@@ -613,12 +754,7 @@
       }).join('');
       const paymentReport = `<section class="analytics-panel payment-report-panel"><div class="analytics-panel-heading"><div><h3>Payments by method</h3><p>Expand a payment folder to see its orders and collected totals.</p></div></div><div class="payment-report-totals"><article><span>Total payment orders</span><strong>${paymentOrderCount}</strong></article><article><span>Total collected</span><strong>${money(paymentCollectedTotal)}</strong></article></div><div class="payment-folder-list">${folders || '<div class="payment-report-empty">Payment reports will appear after orders arrive.</div>'}</div></section>`;
       moduleView.querySelector('.analytics-grid')?.insertAdjacentHTML('beforeend', paymentReport);
-      const statementSelection = getStatementSelection();
-      const statementReport = makeStatementReport(getStatementOrders());
-      const statementPaymentRows = statementReport.payments.map(payment => `<tr><td>${escapeHtml(payment.name)}</td><td>${payment.count}</td><td>${money(payment.value)}</td><td>${money(payment.collected)}</td></tr>`).join('');
-      const statementDishRows = statementReport.dishes.map(dish => `<tr><td>${escapeHtml(dish.name)}</td><td>${dish.quantity}</td><td>${money(dish.sales)}</td></tr>`).join('');
-      const statementMarkup = `<section class="statement-panel"><div class="statement-heading"><div><span class="eyebrow">REPORTS</span><h3>Sales statements</h3><p>Review a daily, monthly or yearly statement and save it as a PDF.</p></div><span class="statement-date-label">${escapeHtml(statementSelection.title)}</span></div><div class="statement-controls"><label>Statement period<select id="statementFrequency"><option value="daily" ${statementFrequency === 'daily' ? 'selected' : ''}>Daily</option><option value="monthly" ${statementFrequency === 'monthly' ? 'selected' : ''}>Monthly</option><option value="yearly" ${statementFrequency === 'yearly' ? 'selected' : ''}>Yearly</option></select></label><label ${statementFrequency !== 'daily' ? 'hidden' : ''}>Choose day<input id="statementDay" type="date" value="${escapeHtml(statementDate)}"></label><label ${statementFrequency !== 'monthly' ? 'hidden' : ''}>Choose month<input id="statementMonth" type="month" value="${escapeHtml(statementMonth)}"></label><label ${statementFrequency !== 'yearly' ? 'hidden' : ''}>Choose year<input id="statementYear" type="number" min="2020" max="${new Date().getFullYear()}" value="${escapeHtml(statementYear)}"></label><button type="button" class="statement-download" data-download-statement>Download PDF</button></div><div class="statement-summary-grid"><article><span>Total orders</span><strong>${statementReport.totalOrders}</strong></article><article><span>Sales excluding cancelled</span><strong>${money(statementReport.sales)}</strong></article><article><span>Delivered / picked up</span><strong>${statementReport.delivered}</strong></article><article><span>Cancelled</span><strong>${statementReport.cancelled}</strong></article><article><span>Payment accepted</span><strong>${money(statementReport.collected)}</strong></article></div><div class="statement-tables"><div><h4>Payment methods</h4><div class="statement-table-wrap"><table><thead><tr><th>Method</th><th>Orders</th><th>Order value</th><th>Collected</th></tr></thead><tbody>${statementPaymentRows}</tbody></table></div></div><div><h4>Top dishes</h4><div class="statement-table-wrap"><table><thead><tr><th>Dish</th><th>Qty</th><th>Sales</th></tr></thead><tbody>${statementDishRows || '<tr><td colspan="3">No item sales in this period.</td></tr>'}</tbody></table></div></div></div><p class="statement-note">Collected amount includes only orders marked Payment accepted. Cancelled orders are excluded from sales.</p></section>`;
-      moduleView.querySelector('.analytics-page')?.insertAdjacentHTML('beforeend', statementMarkup);
+      moduleView.querySelector('.analytics-page')?.insertAdjacentHTML('beforeend', '<button type="button" class="text-action" data-page="reports">View sales statements →</button>');
     }
   }
 
