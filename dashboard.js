@@ -363,7 +363,7 @@
     if (actions) actions.insertBefore(themeToggle, actions.querySelector('#enableNotifications'));
     const sidebar = document.createElement('aside');
     sidebar.className = 'admin-sidebar';
-    sidebar.innerHTML = `<a class="admin-side-brand" href="dashboard.html"><span class="admin-brand-mark">♨</span><span>Ruchi <b>Raagam</b><small>ANDHRA CUISINE RESTAURANT</small></span></a><nav class="admin-nav" aria-label="Dashboard navigation"><button type="button" data-page="site-home"><span>⌂</span>Home</button><button type="button" data-page="dashboard" class="active"><span>⌂</span>Dashboard</button><button type="button" data-page="orders"><span>🛒</span>Orders</button><button type="button" data-page="payments"><span>₹</span>Payments</button><button type="button" data-page="menus"><span>♨</span>Menu</button><button type="button" data-page="customers"><span>♟</span>Customers</button><button type="button" data-page="reviews"><span>★</span>Reviews</button><button type="button" data-page="analytics"><span>▥</span>Analytics</button><button type="button" data-page="reports"><span aria-hidden="true">▤</span>Reports</button></nav><div class="sidebar-note quick-actions"><span>QUICK ACTIONS</span><strong>Jump right in</strong><small>Open a view directly.</small><button type="button" data-page="orders">▤ &nbsp; View orders <b>↗</b></button><button type="button" data-page="menus">♨ &nbsp; Menu insights <b>↗</b></button><button type="button" data-page="customers">♟ &nbsp; Customers <b>↗</b></button><button type="button" data-page="reviews">★ &nbsp; Reviews <b>↗</b></button></div><div class="sidebar-footer"><span class="side-temple">✦</span><br>GOOD FOOD · GOOD MOOD</div>`;
+    sidebar.innerHTML = `<a class="admin-side-brand" href="dashboard.html"><span class="admin-brand-mark">♨</span><span>Ruchi <b>Raagam</b><small>ANDHRA CUISINE RESTAURANT</small></span></a><nav class="admin-nav" aria-label="Dashboard navigation"><button type="button" data-page="dashboard" class="active"><span>⌂</span>Home</button><button type="button" data-page="orders"><span>🛒</span>Orders</button><button type="button" data-page="payments"><span>₹</span>Payments</button><button type="button" data-page="menus"><span>♨</span>Menu</button><button type="button" data-page="customers"><span>♟</span>Customers</button><button type="button" data-page="reviews"><span>★</span>Reviews</button><button type="button" data-page="analytics"><span>▥</span>Analytics</button><button type="button" data-page="reports"><span aria-hidden="true">▤</span>Reports</button></nav><div class="sidebar-note quick-actions"><span>QUICK ACTIONS</span><strong>Jump right in</strong><small>Open a view directly.</small><button type="button" data-page="orders">▤ &nbsp; View orders <b>↗</b></button><button type="button" data-page="menus">♨ &nbsp; Menu insights <b>↗</b></button><button type="button" data-page="customers">♟ &nbsp; Customers <b>↗</b></button><button type="button" data-page="reviews">★ &nbsp; Reviews <b>↗</b></button></div><div class="sidebar-footer"><span class="side-temple">✦</span><br>GOOD FOOD · GOOD MOOD</div>`;
     const module = document.createElement('section');
     module.id = 'adminModuleView';
     module.className = 'admin-module-view';
@@ -406,7 +406,7 @@
     adminLayout.shell.classList.toggle('is-dashboard-home-shell', page === 'dashboard');
     adminLayout.main.classList.toggle('is-dashboard-home', page === 'dashboard');
     adminLayout.sidebar.querySelectorAll('[data-page]').forEach(button => {
-      const selected = (button.dataset.page === 'site-home' ? 'dashboard' : button.dataset.page) === page;
+      const selected = button.dataset.page === page;
       button.classList.toggle('active', selected);
       if (selected) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
@@ -435,7 +435,7 @@
   adminLayout.sidebar.addEventListener('click', event => {
     const button = event.target.closest('[data-page]');
     if (!button) return;
-    if (button.dataset.page === 'site-home') { setPage('dashboard'); return; }
+    
     setPage(button.dataset.page);
   });
   moduleView.addEventListener('click', event => {
