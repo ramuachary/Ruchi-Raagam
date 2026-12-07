@@ -363,7 +363,7 @@
     if (actions) actions.insertBefore(themeToggle, actions.querySelector('#enableNotifications'));
     const sidebar = document.createElement('aside');
     sidebar.className = 'admin-sidebar';
-    sidebar.innerHTML = `<a class="admin-side-brand" href="dashboard.html"><span class="admin-brand-mark">♨</span><span>Ruchi <b>Raagam</b><small>ANDHRA CUISINE RESTAURANT</small></span></a><nav class="admin-nav" aria-label="Dashboard navigation"><button type="button" data-page="dashboard" class="active"><span>⌂</span>Dashboard</button><button type="button" data-page="orders"><span>🛒</span>Orders</button><button type="button" data-page="menus"><span>♨</span>Menu</button><button type="button" data-page="customers"><span>♟</span>Customers</button><button type="button" data-page="reviews"><span>★</span>Reviews</button><button type="button" data-page="analytics"><span>▥</span>Analytics</button><button type="button" data-page="reports"><span aria-hidden="true">▤</span>Reports</button></nav><div class="sidebar-note quick-actions"><span>QUICK ACTIONS</span><strong>Jump right in</strong><small>Open a view directly.</small><button type="button" data-page="orders">▤ &nbsp; View orders <b>↗</b></button><button type="button" data-page="menus">♨ &nbsp; Menu insights <b>↗</b></button><button type="button" data-page="customers">♟ &nbsp; Customers <b>↗</b></button><button type="button" data-page="reviews">★ &nbsp; Reviews <b>↗</b></button></div><div class="sidebar-footer"><span class="side-temple">✦</span><br>GOOD FOOD · GOOD MOOD</div>`;
+    sidebar.innerHTML = `<a class="admin-side-brand" href="dashboard.html"><span class="admin-brand-mark">♨</span><span>Ruchi <b>Raagam</b><small>ANDHRA CUISINE RESTAURANT</small></span></a><nav class="admin-nav" aria-label="Dashboard navigation"><button type="button" data-page="site-home"><span>⌂</span>Home</button><button type="button" data-page="dashboard" class="active"><span>⌂</span>Dashboard</button><button type="button" data-page="orders"><span>🛒</span>Orders</button><button type="button" data-page="payments"><span>₹</span>Payments</button><button type="button" data-page="menus"><span>♨</span>Menu</button><button type="button" data-page="customers"><span>♟</span>Customers</button><button type="button" data-page="reviews"><span>★</span>Reviews</button><button type="button" data-page="analytics"><span>▥</span>Analytics</button><button type="button" data-page="reports"><span aria-hidden="true">▤</span>Reports</button></nav><div class="sidebar-note quick-actions"><span>QUICK ACTIONS</span><strong>Jump right in</strong><small>Open a view directly.</small><button type="button" data-page="orders">▤ &nbsp; View orders <b>↗</b></button><button type="button" data-page="menus">♨ &nbsp; Menu insights <b>↗</b></button><button type="button" data-page="customers">♟ &nbsp; Customers <b>↗</b></button><button type="button" data-page="reviews">★ &nbsp; Reviews <b>↗</b></button></div><div class="sidebar-footer"><span class="side-temple">✦</span><br>GOOD FOOD · GOOD MOOD</div>`;
     const module = document.createElement('section');
     module.id = 'adminModuleView';
     module.className = 'admin-module-view';
@@ -418,23 +418,25 @@
       label.textContent = metricLabels[index];
     });
     const heading = adminLayout.main.querySelector('.heading h1');
-    heading.textContent = ({dashboard:'Welcome to Ruchi Raagam',orders:'Order list',menus:'Menu performance',inventory:'Inventory & stock',customers:'Customers',reviews:'Customer reviews',analytics:'Analytics',reports:'Reports'})[page];
+    heading.textContent = ({dashboard:'Welcome to Ruchi Raagam',orders:'Order list',payments:'Payments',menus:'Menu performance',inventory:'Inventory & stock',customers:'Customers',reviews:'Customer reviews',analytics:'Analytics',reports:'Reports'})[page];
     const welcomeSubtitle = adminLayout.main.querySelector('.welcome-subtitle');
     if (welcomeSubtitle) welcomeSubtitle.hidden = page !== 'dashboard';
     const showOrders = page === 'orders';
     const toolbar = adminLayout.main.querySelector('.toolbar');
-    toolbar.hidden = page === 'reviews' || page === 'dashboard' || page === 'inventory' || page === 'reports';
+    toolbar.hidden = page === 'reviews' || page === 'dashboard' || page === 'inventory' || page === 'reports' || page === 'payments';
     toolbar.classList.toggle('module-toolbar', !showOrders);
     toolbar.querySelector('.tabs').hidden = !showOrders;
     toolbar.querySelector('label').hidden = !showOrders;
     ordersEl.hidden = !showOrders;
-    adminLayout.main.querySelector('.metrics').hidden = page === 'menus' || page === 'inventory' || page === 'customers' || page === 'reviews' || page === 'reports';
+    adminLayout.main.querySelector('.metrics').hidden = page === 'menus' || page === 'inventory' || page === 'customers' || page === 'reviews' || page === 'reports' || page === 'payments';
     moduleView.hidden = showOrders;
     render();
   };
   adminLayout.sidebar.addEventListener('click', event => {
     const button = event.target.closest('[data-page]');
-    if (button) setPage(button.dataset.page);
+    if (!button) return;
+    if (button.dataset.page === 'site-home') { window.location.href = 'index.html#top'; return; }
+    setPage(button.dataset.page);
   });
   moduleView.addEventListener('click', event => {
     const statementAction = event.target.closest('[data-preview-statement], [data-download-statement]');
@@ -479,6 +481,7 @@
     }
     const button = event.target.closest('[data-page]');
     if (!button) return;
+    if (button.dataset.page === 'site-home') { window.location.href = 'index.html#top'; return; }
     if (currentPage === 'dashboard' && button.dataset.page === 'orders') {
       period = 'all';
       filter = 'all';
@@ -535,7 +538,7 @@
       if (period === 'month') return date >= monthStart && date < new Date(now.getFullYear(), now.getMonth() + 1, 1);
       return true;
     };
-    const orders = currentPage === 'dashboard' ? allOrders : allOrders.filter(inPeriod);
+    const orders = currentPage === 'dashboard' || currentPage === 'payments' ? allOrders : allOrders.filter(inPeriod);
     const active = orders.filter(order => !terminal.has(order.status));
     document.getElementById('newCount').textContent = orders.length;
     document.getElementById('activeCount').textContent = money(orders.filter(order => order.status !== 'cancelled').reduce((sum, order) => sum + Number(order.total || 0), 0));
@@ -602,6 +605,23 @@
   function renderModule(orders, now) {
     if (currentPage === 'reports') {
       moduleView.innerHTML = renderSalesStatement();
+      return;
+    }
+    if (currentPage === 'payments') {
+      const providers = { razorpay: 'Razorpay', paytm: 'Paytm UPI', gpay: 'Google Pay', icici: 'ICICI Netbanking', hdfc: 'HDFC Netbanking' };
+      const methods = { cod: 'Cash on delivery', upi: 'UPI', phonepe: 'PhonePe', internetbanking: 'Internet Banking', razorpay: 'Online payment' };
+      const methodName = order => order.payment === 'razorpay' ? (providers[order.paymentProvider] || methods.razorpay) : (methods[order.payment] || order.payment || 'Cash on delivery');
+      const paidOrders = orders.filter(order => order.paymentStatus === 'paid');
+      const pendingOrders = orders.filter(order => !['paid', 'refunded', 'failed'].includes(order.paymentStatus || 'unpaid'));
+      const collected = paidOrders.reduce((sum, order) => sum + Number(order.total || 0), 0);
+      const pendingAmount = pendingOrders.reduce((sum, order) => sum + Number(order.total || 0), 0);
+      const rows = orders.slice().sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).map(order => {
+        const status = order.paymentStatus || 'unpaid';
+        const itemSummary = (order.items || []).map(item => `${Number(item.quantity || 0)} × ${item.name || 'Item'}`).join(', ') || 'Items unavailable';
+        const location = order.fulfillment === 'pickup' ? 'Customer pickup' : [order.customer?.address, order.customer?.landmark && `Near ${order.customer.landmark}`, order.customer?.pincode && `PIN ${order.customer.pincode}`].filter(Boolean).join(' · ');
+        return `<tr><td><strong>${escapeHtml(order.customer?.name || 'Customer')}</strong><small>${escapeHtml(order.customer?.phone || 'Phone not provided')}</small></td><td>${new Date(order.createdAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}</td><td class="payment-item-cell">${escapeHtml(itemSummary)}</td><td>${escapeHtml(location || 'Address not provided')}</td><td><span class="table-payment-method">${escapeHtml(methodName(order))}</span>${order.paymentId ? `<small>Ref: ${escapeHtml(order.paymentId)}</small>` : ''}</td><td><span class="payment-state payment-state-${escapeHtml(status)}">${escapeHtml(paymentStatusLabels[status] || status)}</span></td><td><strong class="table-amount">${money(order.total)}</strong></td></tr>`;
+      }).join('');
+      moduleView.innerHTML = `<div class="module-heading"><span class="eyebrow">PAYMENT RECORDS</span><h2>Order payments</h2><p>Review each customer order, its payment method, payment status and amount.</p></div><div class="payment-page-stats"><article><span>Orders</span><strong>${orders.length}</strong></article><article><span>Paid orders</span><strong>${paidOrders.length}</strong></article><article><span>Collected</span><strong>${money(collected)}</strong></article><article><span>Awaiting payment</span><strong>${money(pendingAmount)}</strong></article></div><div class="module-table-wrap payment-orders-wrap"><table class="module-table payment-orders-table"><thead><tr><th>Customer</th><th>Order time</th><th>Order items</th><th>Delivery area</th><th>Payment method</th><th>Payment status</th><th>Total</th></tr></thead><tbody>${rows || '<tr><td colspan="7" class="module-empty">Customer payment records will appear here when orders arrive.</td></tr>'}</tbody></table></div>`;
       return;
     }
     if (!moduleView || !['dashboard','menus','inventory','customers','reviews','analytics'].includes(currentPage)) return;

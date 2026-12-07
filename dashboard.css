@@ -613,3 +613,197 @@ body[data-admin-theme="dark"] .inventory-summary article,body[data-admin-theme="
     font-size: 16px;
   }
 }
+
+/* Unified page titles across dashboard sections. */
+.admin-main > .heading h1,
+.admin-main .admin-module-view .module-heading h2,
+.admin-main .admin-module-view .analytics-intro h2,
+.admin-main .admin-module-view .statement-heading h3 {
+  margin: 8px 0 0;
+  color: #173f2a !important;
+  font: 700 clamp(30px, 3vw, 38px)/1.12 Georgia, "Times New Roman", serif !important;
+  letter-spacing: -.035em !important;
+}
+body[data-admin-theme="dark"] .admin-main > .heading h1,
+body[data-admin-theme="dark"] .admin-main .admin-module-view .module-heading h2,
+body[data-admin-theme="dark"] .admin-main .admin-module-view .analytics-intro h2,
+body[data-admin-theme="dark"] .admin-main .admin-module-view .statement-heading h3 {
+  color: #eff5ef !important;
+}
+
+/* Order payment ledger. */
+.payment-page-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.payment-page-stats article{display:grid;gap:8px;min-height:88px;align-content:center;padding:15px 17px;border:1px solid #dfe9df;border-radius:14px;background:linear-gradient(135deg,#f5faf5,#fff);box-shadow:0 4px 12px #19351c08}
+.payment-page-stats article span{color:#657368;font-size:11px;font-weight:650}
+.payment-page-stats article strong{color:#14562c;font-size:22px;line-height:1.1}
+.payment-orders-wrap{overflow:auto}
+.payment-orders-table{min-width:980px}
+.payment-orders-table td{vertical-align:middle}
+.payment-orders-table td:first-child strong,.payment-orders-table td:first-child small,.payment-orders-table td:nth-child(5) small{display:block}
+.payment-orders-table td:first-child small,.payment-orders-table td:nth-child(5) small{margin-top:4px;color:#78847a;font-size:10px}
+.payment-orders-table .payment-item-cell{max-width:220px;white-space:normal;line-height:1.5}
+.payment-orders-table td:nth-child(4){max-width:210px;white-space:normal;line-height:1.5}
+.payment-state{display:inline-flex;padding:6px 9px;border-radius:99px;background:#fff2d4;color:#865b00;font-size:10px;font-weight:750;white-space:nowrap}
+.payment-state-paid{background:#e0f2e4;color:#176436}
+.payment-state-failed{background:#fde5df;color:#a13e2b}
+.payment-state-refunded{background:#eee6fa;color:#654399}
+body[data-admin-theme="dark"] .payment-page-stats article{border-color:#334236;background:#1a241d}
+body[data-admin-theme="dark"] .payment-page-stats article span{color:#aebbb0}
+body[data-admin-theme="dark"] .payment-page-stats article strong{color:#bde5c6}
+body[data-admin-theme="dark"] .payment-orders-table td:first-child small,body[data-admin-theme="dark"] .payment-orders-table td:nth-child(5) small{color:#aebbb0}
+@media(max-width:700px){.payment-page-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:11px}.payment-page-stats article{min-height:74px;padding:11px;border-radius:11px}.payment-page-stats article span{font-size:10px}.payment-page-stats article strong{font-size:18px}.payment-orders-wrap{max-width:100%}}
+@media (max-width: 700px) {
+  .admin-main > .heading h1,
+  .admin-main .admin-module-view .module-heading h2,
+  .admin-main .admin-module-view .analytics-intro h2,
+  .admin-main .admin-module-view .statement-heading h3 {
+    margin-top: 6px;
+    font-size: 28px !important;
+    line-height: 1.15 !important;
+  }
+}
+
+/* Shared forest-green and warm-cream theme across every dashboard page. */
+.shell:not(#dashboardView .shell) {
+  background: #f4f5f1;
+  color: #202720;
+}
+.admin-main .topbar,
+.admin-main .topbar::before {
+  background: linear-gradient(105deg, #073e23, #0d4b2b 70%, #0b4228) !important;
+}
+.admin-sidebar {
+  background: linear-gradient(180deg, #073e23, #064528 54%, #073b24) !important;
+  color: #f7faf7;
+}
+.admin-sidebar .admin-nav button.active {
+  background: linear-gradient(90deg, #ffd14a, #f2bd35) !important;
+  color: #10230f !important;
+}
+.admin-main > .heading,
+.admin-main .admin-module-view .module-heading,
+.admin-main .admin-module-view .analytics-intro,
+.admin-main .admin-module-view .statement-heading {
+  color: #173f2a;
+}
+.admin-main > .heading .eyebrow,
+.admin-main .admin-module-view .eyebrow {
+  color: #39764a;
+}
+.admin-main .metric,
+.admin-main .overview-panel,
+.admin-main .module-table-wrap,
+.admin-main .statement-panel,
+.admin-main .stock-manager,
+.admin-main .inventory-table-panel,
+.admin-main .inventory-add-form,
+.admin-main .analytics-panel,
+.admin-main .orders-table-wrap,
+.admin-main .dashboard-review-card,
+.admin-main .review-overview article,
+.admin-main .inventory-summary article {
+  border-color: #dce5dc;
+  background-color: #fff;
+  box-shadow: 0 4px 14px rgba(22, 61, 37, .055);
+}
+.admin-main .metric strong,
+.admin-main .table-amount,
+.admin-main .statement-summary-grid strong,
+.admin-main .inventory-summary strong {
+  color: #176338 !important;
+}
+.admin-main .panel-title,
+.admin-main .quick-panel-title,
+.admin-main .module-table thead,
+.admin-main .orders-table thead,
+.admin-main .recent-table thead,
+.admin-main .statement-tables thead,
+.admin-main .analytics-table thead,
+.admin-main .inventory-table thead {
+  background: #edf4ed;
+}
+.admin-main .panel-title h3,
+.admin-main .module-table th,
+.admin-main .orders-table th,
+.admin-main .recent-table th,
+.admin-main .statement-tables th,
+.admin-main .analytics-table th,
+.admin-main .inventory-table th,
+.admin-main .top-items-panel h3 {
+  color: #234532;
+}
+.admin-main .module-table td,
+.admin-main .orders-table td,
+.admin-main .recent-table td,
+.admin-main .statement-tables td,
+.admin-main .analytics-table td,
+.admin-main .inventory-table td {
+  border-color: #e3eae3;
+}
+.admin-main .module-table tfoot td {
+  background: #edf4ed !important;
+  color: #176338 !important;
+}
+.admin-main .btn-primary,
+.admin-main .statement-download,
+.admin-main .inventory-add-button,
+.admin-main .inventory-save,
+.admin-main .table-actions .advance {
+  border-color: #176338;
+  background: #176338;
+  color: #fff;
+}
+.admin-main .text-action,
+.admin-main .analytics-panel-heading strong {
+  color: #176338;
+}
+.admin-main input:focus,
+.admin-main select:focus,
+.admin-main textarea:focus {
+  border-color: #398456;
+  box-shadow: 0 0 0 3px rgba(57, 132, 86, .14);
+}
+body[data-admin-theme="dark"] .shell:not(#dashboardView .shell) {
+  background: #141b17;
+}
+body[data-admin-theme="dark"] .admin-main .metric,
+body[data-admin-theme="dark"] .admin-main .overview-panel,
+body[data-admin-theme="dark"] .admin-main .module-table-wrap,
+body[data-admin-theme="dark"] .admin-main .statement-panel,
+body[data-admin-theme="dark"] .admin-main .stock-manager,
+body[data-admin-theme="dark"] .admin-main .inventory-table-panel,
+body[data-admin-theme="dark"] .admin-main .inventory-add-form,
+body[data-admin-theme="dark"] .admin-main .analytics-panel,
+body[data-admin-theme="dark"] .admin-main .orders-table-wrap,
+body[data-admin-theme="dark"] .admin-main .dashboard-review-card,
+body[data-admin-theme="dark"] .admin-main .review-overview article,
+body[data-admin-theme="dark"] .admin-main .inventory-summary article {
+  border-color: #304137;
+  background-color: #202a23;
+}
+body[data-admin-theme="dark"] .admin-main .panel-title,
+body[data-admin-theme="dark"] .admin-main .module-table thead,
+body[data-admin-theme="dark"] .admin-main .orders-table thead,
+body[data-admin-theme="dark"] .admin-main .recent-table thead,
+body[data-admin-theme="dark"] .admin-main .statement-tables thead,
+body[data-admin-theme="dark"] .admin-main .analytics-table thead,
+body[data-admin-theme="dark"] .admin-main .inventory-table thead {
+  background: #29372d;
+}
+body[data-admin-theme="dark"] .admin-main .panel-title h3,
+body[data-admin-theme="dark"] .admin-main .module-table th,
+body[data-admin-theme="dark"] .admin-main .orders-table th,
+body[data-admin-theme="dark"] .admin-main .recent-table th,
+body[data-admin-theme="dark"] .admin-main .statement-tables th,
+body[data-admin-theme="dark"] .admin-main .analytics-table th,
+body[data-admin-theme="dark"] .admin-main .inventory-table th {
+  color: #e4eee5;
+}
+body[data-admin-theme="dark"] .admin-main .module-table td,
+body[data-admin-theme="dark"] .admin-main .orders-table td,
+body[data-admin-theme="dark"] .admin-main .recent-table td,
+body[data-admin-theme="dark"] .admin-main .statement-tables td,
+body[data-admin-theme="dark"] .admin-main .analytics-table td,
+body[data-admin-theme="dark"] .admin-main .inventory-table td {
+  border-color: #344238;
+}
