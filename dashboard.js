@@ -356,8 +356,8 @@
       themeToggle.setAttribute('aria-pressed', String(dark));
       try { localStorage.setItem('ruchi-raagam-dashboard-theme', dark ? 'dark' : 'light'); } catch { /* Theme preference is optional. */ }
     };
-    let savedTheme = 'light';
-    try { savedTheme = localStorage.getItem('ruchi-raagam-dashboard-theme') === 'dark' ? 'dark' : 'light'; } catch { /* Use light mode if storage is unavailable. */ }
+    let savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem('ruchi-raagam-dashboard-theme') === 'light' ? 'light' : 'dark'; } catch { /* Use light mode if storage is unavailable. */ }
     applyTheme(savedTheme);
     themeToggle.addEventListener('click', () => applyTheme(document.body.dataset.adminTheme === 'dark' ? 'light' : 'dark'));
     if (actions) actions.insertBefore(themeToggle, actions.querySelector('#enableNotifications'));
@@ -602,6 +602,43 @@
     return `<section class="statement-panel"><div class="statement-heading"><div><span class="eyebrow">REPORTS</span><h3>Sales statements</h3><p>Review a daily, monthly or yearly statement and save it as a PDF.</p></div><span class="statement-date-label">${escapeHtml(statementSelection.title)}</span></div><div class="statement-controls"><label>Statement period<select id="statementFrequency"><option value="daily" ${statementFrequency === 'daily' ? 'selected' : ''}>Daily</option><option value="monthly" ${statementFrequency === 'monthly' ? 'selected' : ''}>Monthly</option><option value="yearly" ${statementFrequency === 'yearly' ? 'selected' : ''}>Yearly</option></select></label><label ${statementFrequency !== 'daily' ? 'hidden' : ''}>Choose day<input id="statementDay" type="date" value="${escapeHtml(statementDate)}"></label><label ${statementFrequency !== 'monthly' ? 'hidden' : ''}>Choose month<input id="statementMonth" type="month" value="${escapeHtml(statementMonth)}"></label><label ${statementFrequency !== 'yearly' ? 'hidden' : ''}>Choose year<input id="statementYear" type="number" min="2020" max="${new Date().getFullYear()}" value="${escapeHtml(statementYear)}"></label><button type="button" class="btn" data-preview-statement>Preview statement</button><button type="button" class="statement-download" data-download-statement>Download PDF</button></div><div class="statement-summary-grid"><article><span>Total orders</span><strong>${statementReport.totalOrders}</strong></article><article><span>Sales excluding cancelled</span><strong>${money(statementReport.sales)}</strong></article><article><span>Delivered / picked up</span><strong>${statementReport.delivered}</strong></article><article><span>Cancelled</span><strong>${statementReport.cancelled}</strong></article><article><span>Payment accepted</span><strong>${money(statementReport.collected)}</strong></article></div><div class="statement-tables"><div><h4>Payment methods</h4><div class="statement-table-wrap"><table><thead><tr><th>Method</th><th>Orders</th><th>Order value</th><th>Collected</th></tr></thead><tbody>${statementPaymentRows}</tbody></table></div></div><div><h4>Top dishes</h4><div class="statement-table-wrap"><table><thead><tr><th>Dish</th><th>Qty</th><th>Sales</th></tr></thead><tbody>${statementDishRows || '<tr><td colspan="3">No item sales in this period.</td></tr>'}</tbody></table></div></div></div><p class="statement-note">Collected amount includes only orders marked Payment accepted. Cancelled orders are excluded from sales.</p></section>`;
   }
 
+  let ticketId = '';
+  let ticketOpen = false;
+  function renderDesk(orders, popular) {
+    const recent = [...orders].sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0,12);
+    const order = recent.find(item => item.id === ticketId) || recent[0];
+    ticketId = order?.id || '';
+    const photos = {'Andhra Dum Pulav':'andhra-dum-pulav.jpg','Tandoori Chicken':'tandoori-chicken.jpg','Prawns Biryani':'prawns-biryani.png','Mushroom Biryani':'mushroom-biryani.png','Full Joint Biryani':'full-joint-biryani.jpg','Boneless Chicken Biryani':'boneless-chicken-biryani.jpg','Spicy Chicken Biryani':'spicy-chicken-biryani.jpg','Pepper Chicken Biryani':'pepper-chicken-biryani.jpg'};
+    const dishes = popular.slice(0,3).map(dish => `<article>${photos[dish.name] ? `<img alt="" src="${photos[dish.name]}">` : '<span class="desk-mark">RR</span>'}<strong>${escapeHtml(dish.name)}</strong><small>${dish.quantity} sold</small></article>`).join('');
+    const rows = recent.map(item => `<button type="button" class="desk-row" data-ticket="${escapeHtml(item.id)}" aria-pressed="${item.id === ticketId}"><span><strong>${escapeHtml(item.customer?.name || 'Customer')}</strong><small>#${escapeHtml(String(item.id).slice(-6).toUpperCase())}</small></span><span>${escapeHtml(labels[item.status] || 'New')}</span><b>${money(item.total)}</b></button>`).join('');
+    let details = '<p>New order details will appear here.</p>';
+    if (order) {
+      const items = (order.items || []).map(item => `<li><span>${escapeHtml(item.name)} × ${escapeHtml(item.quantity)}</span><b>${money(item.price * item.quantity)}</b></li>`).join('');
+      const methods = {cod:'Cash on delivery',upi:'UPI',phonepe:'PhonePe',internetbanking:'Internet banking',razorpay:'Razorpay'};
+      const address = order.fulfillment === 'pickup' ? 'Restaurant pickup' : [order.customer?.address,order.customer?.area,order.customer?.pincode].filter(Boolean).join(', ');
+      details = `<small>ORDER #${escapeHtml(String(order.id).slice(-6).toUpperCase())}</small><h3>${escapeHtml(order.customer?.name || 'Customer')}</h3><p>${escapeHtml(address)}</p><ul>${items}</ul><p>${escapeHtml(methods[order.payment] || order.payment || 'Method unavailable')} · ${escapeHtml(paymentStatusLabels[order.paymentStatus || 'unpaid'] || order.paymentStatus)}</p>${order.deliveryPerson ? `<p>Delivery partner · ${escapeHtml(order.deliveryPerson)}</p>` : ''}<div class="desk-total">Order total <b>${money(order.total)}</b></div>${order.status === 'new' ? '<button type="button" data-accept-ticket>Accept order</button>' : `<p>${escapeHtml(labels[order.status] || order.status)}</p>`}`;
+    }
+    moduleView.innerHTML = `<div class="service-desk"><div class="desk-feed"><section><header><h2>Popular dishes</h2><button data-page="menus">Menu →</button></header><div class="desk-dishes">${dishes || '<p>No dish sales yet.</p>'}</div></section><section><header><h2>Recent orders</h2><button data-page="orders">View all →</button></header>${rows || '<p>No orders yet.</p>'}</section></div><aside class="desk-ticket" tabindex="-1" data-open="${ticketOpen}"><header><h2>Order details</h2><button data-close-ticket>Close</button></header>${details}</aside></div>`;
+  }
+  moduleView.addEventListener('click', event => {
+    const row = event.target.closest('[data-ticket]');
+    if (row) {
+      ticketId = row.dataset.ticket;
+      ticketOpen = true;
+      render();
+      moduleView.querySelector('.desk-ticket').focus();
+    } else if (event.target.closest('[data-close-ticket]')) {
+      ticketOpen = false;
+      render();
+      moduleView.querySelector('.desk-row[aria-pressed="true"]')?.focus();
+    } else if (event.target.closest('[data-accept-ticket]')) {
+      const order = load().find(item => item.id === ticketId);
+      if (order?.status !== 'new') return;
+      const acceptedBy = askAcceptor(order);
+      if (acceptedBy !== null) updateOrder(order.id, {status:'accepted', acceptedBy});
+    }
+  });
+
   function renderModule(orders, now) {
     if (currentPage === 'reports') {
       moduleView.innerHTML = renderSalesStatement();
@@ -664,46 +701,7 @@
       moduleView.innerHTML = `<div class="module-heading"><span class="eyebrow">MENU PERFORMANCE</span><h2>Popular dishes</h2><p>Items are ranked by quantity sold in the selected date range.</p></div><div class="module-table-wrap"><table class="module-table"><thead><tr><th>Menu item</th><th>Quantity sold</th><th>Item sales</th></tr></thead><tbody>${rows || '<tr><td colspan="3" class="module-empty">Popular items will appear after orders arrive.</td></tr>'}</tbody>${totalsRow}</table></div><section class="stock-manager"><div class="stock-manager-heading"><div><span class="eyebrow">MENU AVAILABILITY</span><h3>Manage dish availability</h3><p>Out-of-stock dishes cannot be ordered from the website.</p></div><span class="stock-live-indicator">● Live menu</span></div><div class="stock-list">${stockRows}</div><p class="stock-feedback" role="status" aria-live="polite"></p></section>`;
       window.rrMenuAvailability?.load().then(loaded=>{if(loaded&&currentPage==='menus'){if(!menuStockSubscribed){window.rrMenuAvailability.subscribe(updateStockControls);menuStockSubscribed=true;}updateStockControls();}});
     } else if (currentPage === 'dashboard') {
-      const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
-      const weekOrders = orders.filter(order => order.status !== 'cancelled' && new Date(order.createdAt) >= weekStart);
-      const dailySales = Array.from({length:7}, (_, index) => {
-        const date = new Date(weekStart); date.setDate(weekStart.getDate() + index);
-        const key = date.toDateString();
-        return { date, sales: weekOrders.filter(order => new Date(order.createdAt).toDateString() === key).reduce((sum, order) => sum + Number(order.total || 0), 0) };
-      });
-      const salesTick = Math.max(1, Math.ceil(Math.max(...dailySales.map(day => day.sales)) / 3));
-      const chartPoints = dailySales.map((day, index) => ({...day, x: 34 + index * 84, y: 155 - day.sales * 40 / salesTick}));
-      const linePath = chartPoints.map((point, index) => `${index ? 'L' : 'M'}${point.x},${point.y}`).join(' ');
-      const areaPath = `${linePath} L${chartPoints.at(-1).x},155 L${chartPoints[0].x},155 Z`;
-      const chart = `<svg class="sales-chart" viewBox="0 0 570 210" role="img" aria-label="Revenue over the last seven days"><defs><linearGradient id="salesFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#278446" stop-opacity=".24"/><stop offset="1" stop-color="#278446" stop-opacity="0"/></linearGradient></defs>${[35,75,115,155].map((y,i)=>`<line x1="34" y1="${y}" x2="538" y2="${y}" class="chart-grid"/><text x="0" y="${y+4}" class="chart-axis">₹${new Intl.NumberFormat('en-IN',{notation:'compact',maximumFractionDigits:0}).format(salesTick * (3 - i))}</text>`).join('')}<path d="${areaPath}" fill="url(#salesFill)"/><path d="${linePath}" class="chart-line"/>${chartPoints.map(point=>`<circle cx="${point.x}" cy="${point.y}" r="4.5" class="chart-dot"><title>${point.date.toLocaleDateString('en-IN',{weekday:'short'})}: ${money(point.sales)}</title></circle><text x="${point.x}" y="199" text-anchor="middle" class="chart-label">${point.date.toLocaleDateString('en-IN',{weekday:'short'})}</text>`).join('')}</svg>`;
-      const hourlyCounts = Array(24).fill(0);
-      const today = dateKey(now);
-      for (const order of orders) {
-        const created = new Date(order.createdAt);
-        if (dateKey(created) === today) hourlyCounts[created.getHours()] += 1;
-      }
-      const tickStep = Math.max(1, Math.ceil(Math.max(...hourlyCounts) / 3));
-      const hourlyGrid = [0, 1, 2, 3].map(tick => {
-        const y = 154 - tick * 43;
-        return `<line x1="42" y1="${y}" x2="590" y2="${y}" class="chart-grid"/><text x="5" y="${y + 4}" class="chart-axis">${tick * tickStep}</text>`;
-      }).join('');
-      const hourlyBars = hourlyCounts.map((count, hour) => {
-        const x = 47 + hour * 22.5;
-        const height = count * 43 / tickStep;
-        const label = hour % 3 === 0 ? `<text x="${x + 8}" y="178" text-anchor="middle" class="chart-label">${hour}:00</text>` : '';
-        return `<rect x="${x}" y="${154 - height}" width="16" height="${height}" rx="2" class="hourly-bar"><title>${hour}:00 · ${count} ${count === 1 ? 'order' : 'orders'}</title></rect>${label}`;
-      }).join('');
-      const hourlyChart = `<svg class="hourly-chart" viewBox="0 0 600 200" role="img" aria-label="Today’s orders by hour">${hourlyGrid}${hourlyBars}</svg>`;
-      const recent = orders.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).slice(0,5);
-      const recentRows = recent.map(order => {
-        const quantity = (order.items || []).reduce((sum,item)=>sum+Number(item.quantity||0),0);
-        return `<tr><td><strong>#${escapeHtml(String(order.id||'').slice(-5).toUpperCase())}</strong></td><td>${escapeHtml(order.customer?.name||'Customer')}</td><td>${quantity} ${quantity===1?'item':'items'}</td><td>${money(order.total)}</td><td><span class="overview-status status-${escapeHtml(order.status||'new')}">${escapeHtml(labels[order.status]||'New')}</span></td><td>${new Date(order.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</td></tr>`;
-      }).join('');
-      const menuNames = ['Andhra Dum Pulav','Spicy Chicken Biryani','Boneless Chicken Biryani','Full Joint Biryani','Fried Piece Biryani','Chicken Dum Biryani','Chicken 65 Biryani','Pepper Chicken Biryani','Chicken Fry Biryani','Tandoori Chicken','Chicken Lollipop','Grilled Chicken','Egg Roll','Chicken Roll','Paneer Roll','Butter Naan','French Fries','Sandwich','Burger','Prawns Biryani','Mushroom Biryani','Chicken Soup','Mutton Soup'];
-      const availabilityRows = menuNames.map((name,index) => { const item=window.rrMenuAvailability?.get(index+1); if (!item) return ''; const available=item.available!==false; return `<tr><td>${escapeHtml(item.name||name)}</td><td><span class="menu-stock-state ${available?'is-available':'is-sold-out'}">${available?'Available':'Out of stock'}</span></td></tr>`; }).filter(Boolean);
-      const stockRows = availabilityRows.length ? availabilityRows.filter(row=>row.includes('is-sold-out')).slice(0,5).join('') || '<tr><td colspan="2" class="recent-empty">All listed dishes are available.</td></tr>' : '<tr><td colspan="2" class="recent-empty">Menu availability will appear after it loads. Manage it in Menu.</td></tr>';
-      moduleView.innerHTML = `<div class="overview-grid"><section class="overview-panel chart-panel"><div class="panel-title"><h3><span class="panel-icon">▥</span> Today’s orders (hourly)</h3><span class="panel-range">Today · orders</span></div>${hourlyChart}</section><section class="overview-panel chart-panel"><div class="panel-title"><h3><span class="panel-icon">↗</span> Revenue (last 7 days)</h3><span class="panel-range">${money(dailySales.reduce((sum,day)=>sum+day.sales,0))}</span></div>${chart}</section><section class="overview-panel recent-panel"><div class="panel-title"><h3><span class="panel-icon">▤</span> Recent orders</h3><button class="text-action" data-page="orders">View all →</button></div><div class="recent-table-wrap"><table class="recent-table"><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Amount</th><th>Status</th><th>Placed</th></tr></thead><tbody>${recentRows||'<tr><td colspan="6" class="recent-empty">New orders appear here when customers place them.</td></tr>'}</tbody></table></div></section><section class="overview-panel stock-panel"><div class="panel-title"><h3><span class="panel-icon stock-icon">!</span> Out-of-stock dishes</h3><button class="text-action" data-page="menus">Manage menu →</button></div><div class="recent-table-wrap"><table class="recent-table stock-table"><thead><tr><th>Menu item</th><th>Status</th></tr></thead><tbody>${stockRows}</tbody></table></div></section></div>`;
-      if (!window.rrDashboardMenuLoaded) { window.rrDashboardMenuLoaded = true; window.rrMenuAvailability?.load().then(() => { if (currentPage === 'dashboard') render(); }); }
+      renderDesk(orders, allMenuItems);
     } else {
       const validOrders = orders.filter(order=>order.status!=='cancelled');
       const validRevenue = validOrders.reduce((sum,order)=>sum+Number(order.total||0),0);
