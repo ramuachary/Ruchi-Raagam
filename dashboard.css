@@ -808,62 +808,9 @@ body[data-admin-theme="dark"] .admin-main .inventory-table td {
   border-color: #344238;
 }
 
-/* Restaurant service desk */
-.shell.is-dashboard-home-shell{--desk-bg:#f4f2ef;--desk-panel:#fff;--desk-line:#dedbd6;--desk-ink:#272424;--desk-muted:#615e5c;--desk-active:#f8e7df;background:var(--desk-bg)!important}
-body[data-admin-theme="dark"] .shell.is-dashboard-home-shell{--desk-bg:#19191b;--desk-panel:#29292c;--desk-line:#444449;--desk-ink:#faf8f5;--desk-muted:#c3c0bc;--desk-active:#48332e}
-.shell.is-dashboard-home-shell>.admin-sidebar,.shell.is-dashboard-home-shell .topbar{background:#242426!important;color:white}
-.shell.is-dashboard-home-shell .admin-nav button.active{background:#713c30;color:white;box-shadow:inset 3px 0 #ff936f}
-.shell.is-dashboard-home-shell .admin-nav button span{color:#efac94}
-.shell.is-dashboard-home-shell .sidebar-footer,.shell.is-dashboard-home-shell .welcome-subtitle,.shell.is-dashboard-home-shell .heading:after{display:none}
-.shell.is-dashboard-home-shell .heading{min-height:auto;padding:14px 20px;margin:0;border:none!important;background:transparent!important;box-shadow:none}
-.shell.is-dashboard-home-shell .heading h1{color:var(--desk-ink)!important;font:700 clamp(20px,2vw,28px)/1.2 Arial,sans-serif!important}
-.shell.is-dashboard-home-shell .heading .eyebrow{color:var(--desk-muted)!important}
-.shell.is-dashboard-home-shell .metrics .metric{background:var(--desk-panel)!important;border-color:var(--desk-line)!important}
-.service-desk{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(245px,1fr);gap:16px;color:var(--desk-ink);align-items:start}
-.desk-feed{min-width:0;display:grid;gap:16px}
-.desk-feed section,.desk-ticket{padding:18px;border-radius:16px;background:var(--desk-panel);border:1px solid var(--desk-line);overflow-wrap:anywhere}
-.service-desk header,.desk-total,.desk-ticket li{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.service-desk header{margin-bottom:16px}
-.service-desk h2,.service-desk h3{margin:0;font:700 18px/1.3 Arial,sans-serif;color:inherit}
-.service-desk small,.service-desk p{color:var(--desk-muted)}
-.service-desk button{cursor:pointer;color:inherit;background:transparent;border:1px solid var(--desk-line);padding:8px 12px;border-radius:8px;font:inherit}
-.desk-dishes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.desk-dishes article{display:grid;align-content:start;gap:6px}
-.desk-dishes img,.desk-mark{width:100%;aspect-ratio:1.8;object-fit:cover;border-radius:9px}
-.desk-mark{display:grid;place-items:center;background:var(--desk-active)}
-.service-desk .desk-row{width:100%;display:grid;grid-template-columns:1.4fr 1fr auto;text-align:left;align-items:center;gap:10px;border:0;border-top:1px solid var(--desk-line);border-radius:0;padding:12px 8px}
-.desk-row small{display:block}.desk-row[aria-pressed=true]{background:var(--desk-active)}
-.desk-ticket{position:sticky;top:12px}.desk-ticket ul{padding:12px 0;border-block:1px dashed var(--desk-line);list-style:none}
-.desk-ticket li{padding:6px 0}.desk-total{margin:18px 0;font-size:18px}.desk-ticket [data-accept-ticket]{background:#a94530;color:white;width:100%}
-.desk-ticket [data-close-ticket]{display:none}
-@media(max-width:700px){
-.service-desk{display:block}.desk-feed section,.desk-ticket{padding:14px}.desk-dishes{gap:8px;font-size:13px}
-.desk-ticket{display:none}.desk-ticket[data-open=true]{display:block;position:fixed;inset:auto 8px max(8px,env(safe-area-inset-bottom));max-height:80vh;overflow:auto;z-index:100;box-shadow:0 -12px 48px #0007}.desk-ticket [data-close-ticket]{display:block;min-height:44px}
-}
 
-/* Consistent professional styling across all admin sections. */
-.shell:not(#dashboardView .shell){--desk-bg:#f2f2f1;--desk-panel:#fff;--desk-line:#dedbd6;--desk-ink:#272426;--desk-muted:#716d69;background:var(--desk-bg)!important;color:var(--desk-ink)}
-body[data-admin-theme="dark"] .shell:not(#dashboardView .shell){--desk-bg:#19191b;--desk-panel:#29292c;--desk-line:#444449;--desk-ink:#faf8f5;--desk-muted:#c3c0bc}
-.shell:not(#dashboardView .shell)>.admin-sidebar,.shell:not(#dashboardView .shell) .admin-main .topbar{background:#242426!important;color:#fff;border-radius:14px}
-.shell:not(#dashboardView .shell) .admin-side-brand,.shell:not(#dashboardView .shell) .dashboard-page-title,.shell:not(#dashboardView .shell) .admin-top-brand,.shell:not(#dashboardView .shell) .admin-top-title{color:#fff!important}
-.shell:not(#dashboardView .shell) .admin-side-brand b,.shell:not(#dashboardView .shell) .admin-top-brand b{color:#f2aa8e!important}
-.shell:not(#dashboardView .shell) .admin-nav button{color:#e7e5e3;border-radius:10px}.shell:not(#dashboardView .shell) .admin-nav button span{color:#e6a38b}.shell:not(#dashboardView .shell) .admin-nav button.active{background:#713c30;color:#fff;box-shadow:inset 3px 0 #ff936f}
-.shell:not(#dashboardView .shell) .top-actions .btn{background:#333337;border-color:#4b4b50;color:#f5f3f1}
-.shell:not(#dashboardView .shell) .admin-main>.heading{margin:16px 0;padding:4px 2px;border:0!important;border-radius:0;background:transparent!important;box-shadow:none;color:var(--desk-ink)}.shell:not(#dashboardView .shell) .admin-main>.heading:after{display:none}.shell:not(#dashboardView .shell) .admin-main>.heading h1{font:700 clamp(25px,2.6vw,34px)/1.15 Arial,sans-serif!important;color:var(--desk-ink)!important;letter-spacing:-.025em}.shell:not(#dashboardView .shell) .admin-main>.heading .eyebrow{color:var(--desk-muted)!important}.shell:not(#dashboardView .shell) .admin-main>.heading .date{background:var(--desk-panel);border-color:var(--desk-line);color:var(--desk-ink)}
-.shell:not(#dashboardView .shell) .metric,.shell:not(#dashboardView .shell) .overview-stats article,.shell:not(#dashboardView .shell) .overview-panel,.shell:not(#dashboardView .shell) .analytics-panel,.shell:not(#dashboardView .shell) .top-items-panel,.shell:not(#dashboardView .shell) .inventory-table-panel,.shell:not(#dashboardView .shell) .inventory-add-form,.shell:not(#dashboardView .shell) .review-overview article,.shell:not(#dashboardView .shell) .dashboard-review-card{background:var(--desk-panel);border-color:var(--desk-line);border-radius:13px;box-shadow:0 2px 7px #00000008;color:var(--desk-ink)}
-.shell:not(#dashboardView .shell) .metric span,.shell:not(#dashboardView .shell) .overview-stats article span,.shell:not(#dashboardView .shell) .module-heading p,.shell:not(#dashboardView .shell) .analytics-intro p{color:var(--desk-muted)}
-.shell:not(#dashboardView .shell) .toolbar{gap:9px;margin:14px 0;padding:10px;border:1px solid var(--desk-line);border-radius:12px;background:var(--desk-panel)}.shell:not(#dashboardView .shell) .period-tabs,.shell:not(#dashboardView .shell) .tabs{background:transparent;border-color:var(--desk-line)}.shell:not(#dashboardView .shell) .period-tab,.shell:not(#dashboardView .shell) .tab{border-radius:8px}.shell:not(#dashboardView .shell) .search,.shell:not(#dashboardView .shell) .table-actions select{background:var(--desk-panel);border-color:var(--desk-line);color:var(--desk-ink)}
-.shell:not(#dashboardView .shell) .orders-table-wrap,.shell:not(#dashboardView .shell) .module-table-wrap{background:var(--desk-panel);border-color:var(--desk-line);border-radius:13px;box-shadow:0 2px 7px #00000008}.shell:not(#dashboardView .shell) .orders-table th,.shell:not(#dashboardView .shell) .module-table th{background:#f3f2f0;color:#6c6762;border-color:var(--desk-line)}.shell:not(#dashboardView .shell) .orders-table td,.shell:not(#dashboardView .shell) .module-table td{color:var(--desk-ink);border-color:var(--desk-line)}.shell:not(#dashboardView .shell) .orders-table tbody tr:hover,.shell:not(#dashboardView .shell) .module-table tbody tr:hover{background:#faf7f5}
-.shell:not(#dashboardView .shell) .module-heading h2,.shell:not(#dashboardView .shell) .analytics-intro h2{font:700 clamp(23px,2.2vw,30px)/1.2 Arial,sans-serif!important;color:var(--desk-ink)!important;letter-spacing:-.02em!important}
-body[data-admin-theme="dark"] .shell:not(#dashboardView .shell) .orders-table th,body[data-admin-theme="dark"] .shell:not(#dashboardView .shell) .module-table th{background:#343438;color:#d5d0cc}body[data-admin-theme="dark"] .shell:not(#dashboardView .shell) .orders-table td,body[data-admin-theme="dark"] .shell:not(#dashboardView .shell) .module-table td{color:#eee9e5}body[data-admin-theme="dark"] .shell:not(#dashboardView .shell) .orders-table tbody tr:hover,body[data-admin-theme="dark"] .shell:not(#dashboardView .shell) .module-table tbody tr:hover{background:#303034}body[data-admin-theme="dark"] .shell:not(#dashboardView .shell) .search,body[data-admin-theme="dark"] .shell:not(#dashboardView .shell) .table-actions select{background:#29292c;color:#f5f3f1;border-color:#4b4b50}
-@media(max-width:700px){.shell:not(#dashboardView .shell) .admin-main>.heading{margin:12px 0;padding:2px}.shell:not(#dashboardView .shell) .admin-main .toolbar{padding:8px}.shell:not(#dashboardView .shell) .admin-main .metrics{gap:8px}}
-
-/* One shared sidebar and content grid for every admin page. */
-.shell:not(#dashboardView .shell),.shell.is-dashboard-home-shell{display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:none;gap:18px;align-items:start;max-width:1680px;padding:18px clamp(12px,2vw,28px) 32px;overflow:visible;background:#f2f2f1!important}
-.shell:not(#dashboardView .shell)>.admin-sidebar,.shell.is-dashboard-home-shell>.admin-sidebar{grid-area:auto;grid-column:1;grid-row:1;position:sticky;top:18px;width:auto;height:calc(100vh - 36px);min-height:calc(100vh - 36px);margin:0;padding:14px 10px;border-radius:14px;background:#242426!important}
-.shell:not(#dashboardView .shell)>.admin-main,.shell.is-dashboard-home-shell>.admin-main{display:block;grid-column:2;grid-row:1;min-width:0;padding:0 0 24px}
-.shell.is-dashboard-home-shell .admin-side-brand{display:flex}.shell.is-dashboard-home-shell .sidebar-footer{display:block}.shell.is-dashboard-home-shell .heading{display:flex;grid-area:auto;align-items:flex-end;margin:16px 0;padding:4px 2px;border:0!important;border-radius:0;background:transparent!important;box-shadow:none}.shell.is-dashboard-home-shell .heading h1{margin:0;color:#272426!important;font:700 clamp(25px,2.6vw,34px)/1.15 Arial,sans-serif!important}.shell.is-dashboard-home-shell .heading .eyebrow{color:#716d69!important}.shell.is-dashboard-home-shell .welcome-subtitle{display:none}.shell.is-dashboard-home-shell .metrics{grid-area:auto;margin:0 0 14px}.shell.is-dashboard-home-shell .admin-module-view{grid-area:auto;padding:0 0 10px!important}.shell.is-dashboard-home-shell .notice{display:none}
-.shell:not(#dashboardView .shell) .admin-main .topbar,.shell.is-dashboard-home-shell .admin-main .topbar{margin:0;padding:10px 14px;border-radius:12px}
-@media(max-width:1050px){.shell:not(#dashboardView .shell),.shell.is-dashboard-home-shell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:none;gap:0;padding:8px 12px 24px}.shell:not(#dashboardView .shell)>.admin-sidebar,.shell.is-dashboard-home-shell>.admin-sidebar{grid-column:1;grid-row:2;position:static;width:100%;height:auto;min-height:0;margin:0;padding:0 4px;border-radius:0}.shell:not(#dashboardView .shell)>.admin-main,.shell.is-dashboard-home-shell>.admin-main{display:block;grid-column:1;grid-row:1;min-width:0;padding:0 4px 20px}.shell:not(#dashboardView .shell) .admin-sidebar>.admin-side-brand,.shell.is-dashboard-home-shell .admin-sidebar>.admin-side-brand{display:none}.shell:not(#dashboardView .shell) .sidebar-footer,.shell.is-dashboard-home-shell .sidebar-footer{display:none}.shell.is-dashboard-home-shell .heading{margin:14px 0 10px;padding:2px}.shell.is-dashboard-home-shell .metrics{margin-bottom:12px}}
-
-@media(max-width:1050px){.shell:not(#dashboardView .shell)>.admin-main,.shell.is-dashboard-home-shell>.admin-main{display:contents}.shell:not(#dashboardView .shell) .admin-main>.topbar,.shell.is-dashboard-home-shell .admin-main>.topbar{grid-column:1;grid-row:1;margin:0}.shell:not(#dashboardView .shell)>.admin-sidebar,.shell.is-dashboard-home-shell>.admin-sidebar{grid-column:1;grid-row:2}.shell:not(#dashboardView .shell) .admin-main>:not(.topbar),.shell.is-dashboard-home-shell .admin-main>:not(.topbar){grid-column:1;grid-row:auto;min-width:0;margin-inline:0}.shell:not(#dashboardView .shell) .admin-main>.heading,.shell.is-dashboard-home-shell .admin-main>.heading{margin:12px 0}.shell:not(#dashboardView .shell) .admin-main .toolbar{margin:10px 0}}
+/* Consistent type sizes across dashboard pages. */
+.admin-main>.heading h1,.admin-main .module-heading h2,.admin-main .analytics-intro h2,.admin-main .statement-heading h3{font-size:30px!important;line-height:1.2!important}
+.admin-main p,.admin-main td,.admin-main .order-card,.admin-main .toolbar{font-size:13px}
+.admin-main th,.admin-main small,.admin-main .eyebrow{font-size:11px}
+@media(max-width:700px){.admin-main>.heading h1,.admin-main .module-heading h2,.admin-main .analytics-intro h2,.admin-main .statement-heading h3{font-size:24px!important}.admin-main p,.admin-main td,.admin-main .order-card,.admin-main .toolbar{font-size:12px}.admin-main th,.admin-main small,.admin-main .eyebrow{font-size:10px}}
