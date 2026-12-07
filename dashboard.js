@@ -406,7 +406,7 @@
     adminLayout.shell.classList.toggle('is-dashboard-home-shell', page === 'dashboard');
     adminLayout.main.classList.toggle('is-dashboard-home', page === 'dashboard');
     adminLayout.sidebar.querySelectorAll('[data-page]').forEach(button => {
-      const selected = button.dataset.page === page;
+      const selected = (button.dataset.page === 'site-home' ? 'dashboard' : button.dataset.page) === page;
       button.classList.toggle('active', selected);
       if (selected) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
@@ -435,7 +435,7 @@
   adminLayout.sidebar.addEventListener('click', event => {
     const button = event.target.closest('[data-page]');
     if (!button) return;
-    if (button.dataset.page === 'site-home') { window.location.href = 'index.html#top'; return; }
+    if (button.dataset.page === 'site-home') { setPage('dashboard'); return; }
     setPage(button.dataset.page);
   });
   moduleView.addEventListener('click', event => {
@@ -481,7 +481,7 @@
     }
     const button = event.target.closest('[data-page]');
     if (!button) return;
-    if (button.dataset.page === 'site-home') { window.location.href = 'index.html#top'; return; }
+    if (button.dataset.page === 'site-home') { setPage('dashboard'); return; }
     if (currentPage === 'dashboard' && button.dataset.page === 'orders') {
       period = 'all';
       filter = 'all';
