@@ -2,7 +2,7 @@ const languageCopy=[
       ['.links a',['Menu Card','Reviews'],['మెనూ కార్డ్','రివ్యూలు']],
       ['.menu-hint',['Tap a dish photo or name to see serving size and sides.'],['సర్వింగ్ వివరాలు, సైడ్స్ చూడటానికి వంటకం ఫోటో లేదా పేరుపై నొక్కండి.']],
       ['.nav-cta',['Order Now'],['ఇప్పుడే ఆర్డర్ చేయండి']],
-      ['.hero-content .brand-masthead-tagline',['AUTHENTIC FLAVOURS · TIMELESS TRADITIONS.'],['అసలైన రుచులు · తరతరాల సంప్రదాయం.']],
+      ['.hero-welcome',['Hello Hyderabad! Ruchi Raagam welcomes you.'],['నమస్తే హైదరాబాద్! రుచి రాగంకు స్వాగతం.']],
       ['.hero-content .eyebrow',['OUR MENU'],['మా మెనూ']],
       ['.hero-content h1',['Made to be remembered.'],['మరచిపోలేని రుచి.']],
       ['.hero-content p',['Andhra’s bold flavours, crafted with tradition,<br>served with love.'],['సంప్రదాయ ఆంధ్ర రుచులు,<br>ప్రేమతో వడ్డిస్తాం.']],
