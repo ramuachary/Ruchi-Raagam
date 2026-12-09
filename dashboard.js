@@ -403,6 +403,11 @@
   }
   const setPage = page => {
     currentPage = page;
+    const specialEditor = document.getElementById('specialEditor');
+    if (specialEditor) {
+      specialEditor.hidden = page !== 'menus';
+      if (!specialEditor.hidden) specialEditor.dispatchEvent(new Event('special-open'));
+    }
     adminLayout.shell.classList.toggle('is-dashboard-home-shell', page === 'dashboard');
     adminLayout.main.classList.toggle('is-dashboard-home', page === 'dashboard');
     adminLayout.sidebar.querySelectorAll('[data-page]').forEach(button => {

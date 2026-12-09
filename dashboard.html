@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#075323">
   <title>Orders dashboard — Ruchi Raagam</title>
   <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="daily-special.css">
 </head>
 <body>
   <main class="shell">
@@ -35,6 +36,14 @@
       </div>
       <label><span class="sr-only">Search orders</span><input class="search" id="search" type="search" placeholder="Search name or phone"></label>
     </section>
+    <form id="specialEditor" class="rr-special-editor" hidden>
+      <h2>Today's special</h2>
+      <label>Menu item<select name="sku" required></select></label>
+      <label>Short note<input name="note" maxlength="140" placeholder="Lunch special"></label>
+      <button type="submit" disabled>Publish special</button>
+      <button type="button" data-remove hidden>Remove post</button>
+      <p role="status"></p>
+    </form>
     <section class="orders" id="orders" aria-live="polite"></section>
     <p class="notice">Dashboard is ready to use. Orders saved in this browser appear here; secure admin sign-in and shared live orders can be set up later.</p>
   </main>
@@ -42,6 +51,7 @@
   <script src="backend-config.js" defer></script>
   <script src="backend-client.js" defer></script>
   <script src="menu-availability.js" defer></script>
+  <script src="daily-special.js" defer></script>
   <script src="dashboard.js" defer></script>
   <script src="cloud-dashboard.js" defer></script>
 </body>
