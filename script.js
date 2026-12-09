@@ -64,6 +64,18 @@ const languageCopy=[
       ['#signupForm .button',['Count me in'],['నన్నూ చేర్చండి']],
       ['.foot > div:nth-child(2)',['© '+new Date().getFullYear()+' Ruchi Raagam. Made with a little extra love.'],['© '+new Date().getFullYear()+' Ruchi Raagam. ప్రేమతో వడ్డిస్తున్నాం.']],
       ['.social a',['Instagram','Contact','Help','Staff dashboard'],['ఇన్‌స్టాగ్రామ్','సంప్రదించండి','సహాయం','స్టాఫ్ డాష్‌బోర్డ్']],
+      ['.dish[data-category="drinks"] .dish-title h3',["Diet Coke","Monster Energy","Thums Up","Sprite","Fanta"],["డైట్ కోక్","మాన్‌స్టర్ ఎనర్జీ","థమ్స్ అప్","స్ప్రైట్","ఫాంటా"]],
+      ['.dish[data-category="drinks"] .quantity-label',Array(5).fill('Quantity'),Array(5).fill('పరిమాణం')],
+      ["[data-item=\"chicken-salad\"] .dish-title h3",["Chicken Salad"],["చికెన్ సలాడ్"]],
+      ["[data-item=\"chicken-salad\"] .dish-copy p",["Chicken served with salad greens."],["ఆకుకూరలతో చికెన్ సలాడ్."]],
+      ["[data-item=\"chicken-salad\"] .portion-select option",["Half · ₹160","Full · ₹300"],["హాఫ్ · ₹160","ఫుల్ · ₹300"]],
+      ["[data-item=\"chicken-salad\"] .portion-label",["Portion"],["పోర్షన్"]],
+      ["[data-item=\"chicken-salad\"] .quantity-label",["Quantity"],["పరిమాణం"]],
+      ["[data-item=\"boiled-chicken\"] .dish-title h3",["Boiled Chicken"],["ఉడికించిన చికెన్"]],
+      ["[data-item=\"boiled-chicken\"] .dish-copy p",["Boiled chicken in your choice of portion."],["మీకు నచ్చిన పోర్షన్‌లో ఉడికించిన చికెన్."]],
+      ["[data-item=\"boiled-chicken\"] .portion-select option",["Half · ₹200","Full · ₹360"],["హాఫ్ · ₹200","ఫుల్ · ₹360"]],
+      ["[data-item=\"boiled-chicken\"] .portion-label",["Portion"],["పోర్షన్"]],
+      ["[data-item=\"boiled-chicken\"] .quantity-label",["Quantity"],["పరిమాణం"]],
       ['#menu .dish:nth-of-type(22) .dish-tag',['Warm & comforting'],['వేడిగా, హాయిగా']],
       ['#menu .dish:nth-of-type(22) .dish-title h3',['Chicken Soup'],['చికెన్ సూప్']],
       ['#menu .dish:nth-of-type(22) .dish-copy p',['Golden chicken broth with tender chicken pieces, vegetables and fresh herbs.'],['తాజా ఆకుకూరలు, కూరగాయలతో చికెన్ ముక్కలు కలిపిన వేడి చికెన్ సూప్.']],
@@ -76,8 +88,8 @@ const languageCopy=[
     let currentLanguage='en';
     const menuCards=[...document.querySelectorAll('.dish')];
     const menuCategoryButtons=[...document.querySelectorAll('.menu-category')];
-    const categoryForCard=card=>{const index=menuCards.indexOf(card);if(index===21||index===22)return'starters';if(index<=8||(index>=19&&index<=20))return'biryani';if(index<=11)return'starters';if(index<=14)return'rolls';return'snacks'};
-    const setMenuCategory=category=>{menuCards.forEach(card=>{card.hidden=category!=='all'&&categoryForCard(card)!==category});menuCategoryButtons.forEach(button=>{const active=button.dataset.category===category;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});const heading=document.querySelector('#menu h2');if(heading){const labels={biryani:['Biryanis','బిర్యానీలు'],starters:['Starters','స్టార్టర్స్'],rolls:['Rolls','రోల్స్'],snacks:['Snacks','స్నాక్స్'],all:['All dishes','అన్ని వంటకాలు']};heading.textContent=labels[category]?.[currentLanguage==='te'?1:0]||labels.biryani[0]}};
+    const categoryForCard=card=>{if(card.dataset.category)return card.dataset.category;const index=menuCards.indexOf(card);if(index===21||index===22)return'starters';if(index<=8||(index>=19&&index<=20))return'biryani';if(index<=11)return'starters';if(index<=14)return'rolls';return'snacks'};
+    const setMenuCategory=category=>{menuCards.forEach(card=>{card.hidden=category!=='all'&&categoryForCard(card)!==category});menuCategoryButtons.forEach(button=>{const active=button.dataset.category===category;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active))});const heading=document.querySelector('#menu h2');if(heading){const labels={biryani:['Biryanis','బిర్యానీలు'],starters:['Starters','స్టార్టర్స్'],rolls:['Rolls','రోల్స్'],drinks:['Cool Drinks','కూల్ డ్రింక్స్'],snacks:['Snacks','స్నాక్స్'],all:['All dishes','అన్ని వంటకాలు']};heading.textContent=labels[category]?.[currentLanguage==='te'?1:0]||labels.biryani[0]}};
     menuCategoryButtons.forEach(button=>button.addEventListener('click',()=>setMenuCategory(button.dataset.category)));
     document.querySelector('.menu-see-all')?.addEventListener('click',()=>setMenuCategory('all'));
     setMenuCategory('biryani');
@@ -108,6 +120,11 @@ const languageCopy=[
       ['Half portion: 1 person · Full portion: 2 people<br>Comes with: raita & salan','హాఫ్ పోర్షన్: 1 వ్యక్తి · ఫుల్ పోర్షన్: 2 మంది<br>తోడు: రైతా, సాలన్'],
       ['One chicken soup · Served hot','ఒక చికెన్ సూప్ · వేడిగా అందిస్తాం'],
       ['One mutton soup · Served hot with pepper','ఒక మటన్ సూప్ · మిరియాల రుచితో వేడిగా అందిస్తాం'],
+      ['500 ml per drink','ఒక డ్రింక్ 500 మి.లీ.'],
+      ['500 ml per drink','ఒక డ్రింక్ 500 మి.లీ.'],
+      ['Half ₹160 · Full ₹300','హాఫ్ ₹160 · ఫుల్ ₹300'],
+      ['Half ₹200 · Full ₹360','హాఫ్ ₹200 · ఫుల్ ₹360'],
+      ...Array.from({length:3}, () => ['250 ml per drink','ఒక డ్రింక్ 250 మి.లీ.']),
       ['One scoop serving · Vanilla','ఒక స్కూప్ · వెనిల్లా'],
       ['One scoop serving · Chocolate','ఒక స్కూప్ · చాక్లెట్'],
       ['One scoop serving · Strawberry','ఒక స్కూప్ · స్ట్రాబెర్రీ'],
