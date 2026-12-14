@@ -28,7 +28,7 @@
     const items = [...document.querySelectorAll('.dish')].map((card, index) => {
       const select = card.querySelector('.portion-select');
       return {
-        sku: index + 1,
+        sku: Number(card.dataset.sku) || index + 1,
         name: card.querySelector('.dish-title h3')?.textContent.trim() || '',
         portion: select?.selectedOptions[0]?.textContent.split('·')[0].trim() || 'Single',
         variant: select ? (select.selectedIndex === 0 ? 'half' : 'full') : 'single',
@@ -43,7 +43,7 @@
     const discount = code === 'RAGAM10' && subtotal >= 150 ? Math.round(subtotal * .10)
       : code === 'WELCOME50' && subtotal >= 350 ? 50
       : code === 'FEAST15' && subtotal >= 500 ? Math.round(subtotal * .15) : 0;
-    const packagingCharge = subtotal ? 30 : 0;
+    const packagingCharge = items.some(item => ![24, 25, 28, 29, 30].includes(Number(item.sku))) ? 30 : 0;
     const platformFee = subtotal ? 5 : 0;
     const gstCharge = Math.round(Math.max(0, subtotal - discount) * .05);
     const tip = Number(values.tip || 0);

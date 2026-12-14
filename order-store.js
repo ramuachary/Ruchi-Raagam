@@ -174,7 +174,7 @@
   form.addEventListener('submit', () => {
     const customer = Object.fromEntries(new FormData(form).entries());
     const items = [...document.querySelectorAll('.dish')].map((card, index) => ({
-      sku: index + 1,
+      sku: Number(card.dataset.sku) || index + 1,
       name: card.querySelector('.dish-title h3')?.textContent.trim() || 'Item',
       portion: card.querySelector('.portion-select')?.selectedOptions[0]?.textContent.split('·')[0].trim() || 'Single',
       variant: card.querySelector('.portion-select') ? (card.querySelector('.portion-select').selectedIndex === 0 ? 'half' : 'full') : 'single',
@@ -189,7 +189,7 @@
     const coupon = coupons[customer.couponCode];
     const discount = coupon && subtotal >= coupon.minimum ? Math.min(subtotal, coupon.amount) : 0;
     const tip = Number(customer.tip || 0);
-    const packagingCharge = subtotal ? 30 : 0;
+    const packagingCharge = items.some(item => ![24, 25, 28, 29, 30].includes(Number(item.sku))) ? 30 : 0;
     const platformFee = subtotal ? 5 : 0;
     const gstCharge = Math.round(Math.max(0, subtotal - discount) * 0.05);
 
