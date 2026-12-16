@@ -5,10 +5,12 @@
   if (!hero || !slideRoot || !pagination || slideRoot.querySelector('.hero-slide')) return;
 
   const photos = [
-    './andra-pulav-hero.png',
-    './full-joint-biryani.jpg',
-    './fried-piece-biryani.jpg',
-    './chicken-dum-biryani.jpg'
+    { src: './andra-pulav-hero.png', name: 'Andhra Dum Pulav' },
+    { src: './full-joint-biryani.jpg', name: 'Full Joint Biryani' },
+    { src: './fried-piece-biryani.jpg', name: 'Fried Piece Biryani' },
+    { src: './chicken-dum-biryani.jpg', name: 'Chicken Dum Biryani' },
+    { src: './spicy-chicken-biryani.jpg', name: 'Spicy Chicken Biryani' },
+    { src: './tandoori-chicken.jpg', name: 'Tandoori Chicken' }
   ];
   const slides = photos.map((src, index) => {
     const slide = document.createElement('div');
@@ -19,10 +21,10 @@
     const dot = document.createElement('button');
     dot.type = 'button';
     dot.className = 'hero-dot';
-    dot.setAttribute('aria-label', 'Show food photo ' + (index + 1));
+    dot.setAttribute('aria-label', 'Show ' + src.name);
     dot.setAttribute('aria-current', 'false');
     pagination.append(dot);
-    return { slide, dot, src, loaded: false, loading: false };
+    return { slide, dot, src: src.src, name: src.name, loaded: false, loading: false };
   });
 
   let activeSlide = 0;
@@ -48,6 +50,12 @@
 
   const showSlide = index => {
     activeSlide = index;
+    const note = hero.querySelector('.hero-note');
+    if (note) {
+      const dot = document.createElement('i');
+      dot.className = 'note-dot';
+      note.replaceChildren(dot, document.createTextNode(' ' + slides[index].name));
+    }
     slides.forEach((item, i) => {
       const active = i === index;
       item.slide.classList.toggle('is-active', active);
@@ -63,6 +71,6 @@
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     window.setInterval(() => {
       if (!document.hidden) showSlide((activeSlide + 1) % slides.length);
-    }, 4000);
+    }, 2000);
   }
 })();
