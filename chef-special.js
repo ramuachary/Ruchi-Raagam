@@ -3,7 +3,9 @@
   if (!box) return;
   const name = document.getElementById('chefSpecialName');
   const description = document.getElementById('chefSpecialDescription');
-  const image = document.getElementById('chefSpecialImage');
+  const panel = document.getElementById('chefSpecialPanel');
+  const trigger = document.querySelector('.chef-special-link');
+  const close = document.getElementById('chefSpecialClose');
   const price = document.getElementById('chefSpecialPrice');
   const add = document.getElementById('chefSpecialAdd');
   const dots = document.getElementById('chefSpecialDots');
@@ -25,11 +27,8 @@
     if (!featured.length) { box.hidden = true; return; }
     active = (index + featured.length) % featured.length;
     const card = featured[active];
-    const photo = card.querySelector('.dish-img img');
     name.textContent = card.querySelector('.dish-title h3').textContent;
     description.textContent = card.querySelector('.dish-copy p')?.textContent || '';
-    image.src = photo.currentSrc || photo.src;
-    image.alt = photo.alt || name.textContent;
     price.textContent = card.querySelector('.price')?.textContent || '';
     add.textContent = telugu() ? 'ఆర్డర్‌కు జోడించండి +' : 'Add to order +';
     add.disabled = !available(card);
@@ -67,6 +66,24 @@
     if (!card || !available(card)) { refresh(); return; }
     card.querySelector('.qty-button[data-step="1"]')?.click();
     status.textContent = telugu() ? 'ఆర్డర్‌కు జోడించాం' : 'Added to your order';
+  });
+  const setOpen = open => {
+    panel.classList.toggle('is-open', open);
+    trigger.setAttribute('aria-expanded', String(open));
+  };
+  trigger.addEventListener('click', event => {
+    event.preventDefault();
+    setOpen(!panel.classList.contains('is-open'));
+  });
+  close.addEventListener('click', () => {
+    setOpen(false);
+    trigger.focus();
+  });
+  document.addEventListener('click', event => {
+    if (panel.classList.contains('is-open') && !panel.contains(event.target) && !trigger.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && panel.classList.contains('is-open')) setOpen(false);
   });
   window.rrMenuAvailability?.subscribe(refresh);
   document.getElementById('languageToggle')?.addEventListener('click', () => setTimeout(refresh, 0));
